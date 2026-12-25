@@ -130,9 +130,16 @@ class UserTypeService extends ChangeNotifier {
   bool get isShop => current?.isShop ?? true;
 
   /// অ্যাকাউন্ট বদলালে (লগইন/লগআউট) সেই অ্যাকাউন্টের ধরন।
+  /// লগইন ছাড়া অবস্থায় বাছা ধরন নতুন (ধরন না-বাছা) অ্যাকাউন্টে সাথে যায় —
+  /// নইলে সাইন আপের পরই আবার জিজ্ঞেস করত। সার্ভারে আগে থেকে বাছা থাকলে
+  /// [fromServer] পরে সেটাই বসায়। অন্য অ্যাকাউন্ট থেকে বদলালে কিছু যায় না।
   void switchTo(String? phone) {
     if (phone == _phone) return;
+    final guest = _phone == null ? current : null;
     _phone = phone;
+    if (phone != null && guest != null && current == null) {
+      _prefs.setString(_key(phone), guest.name);
+    }
     notifyListeners();
   }
 

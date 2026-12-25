@@ -310,6 +310,19 @@ void main() {
   });
 
   group('অ্যাকাউন্ট', () {
+    test('লগইন ছাড়া বাছা ধরন নতুন অ্যাকাউন্টে যায়, অন্যের অ্যাকাউন্টে নয়', () async {
+      final types = UserTypeService.instance;
+      await start();
+      await types.set(UserType.job);
+      await store.switchTo(a);
+      expect(types.current, UserType.job);
+      await types.set(UserType.student);
+      await store.switchTo(b);
+      expect(types.current, null);
+      await store.switchTo(a);
+      expect(types.current, UserType.student);
+    });
+
     test('লগআউটে লেখা হিসাব জিজ্ঞেস করে আনা যায়', () async {
       await start(phone: a);
       await store.addCustomer(name: 'পুরোনো');

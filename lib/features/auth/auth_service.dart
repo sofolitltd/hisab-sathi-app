@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/features/sync/sync_api.dart';
 import 'package:hisab_sathi/features/sync/sync_service.dart';
 
 /// অ্যাকাউন্টের তথ্য (ফোন নাম্বারই আইডি)।
@@ -148,7 +149,13 @@ class AuthService extends ChangeNotifier {
     // সফল হলে SyncService নিজেই এই নাম্বারের ডাটাবেসে বদলে নেয়।
     final err = await SyncService.instance.login(ph, p);
     if (err != null) {
-      return u == null ? err : 'PIN ঠিক নয়';
+      // এই ফোনের PIN মেলেনি, সার্ভারেও যাচাই করা যায়নি — শুধু "PIN ঠিক নয়"
+      // বললে ইন্টারনেট না থাকলেও ভুল PIN-এর কথা আসত।
+      if (u != null && err == offlineMsg) {
+        return 'PIN মেলেনি। এই ফোনে আগে অন্য PIN ছিল কি না সার্ভারে দেখতে '
+            'ইন্টারনেট লাগবে';
+      }
+      return err;
     }
     final salt = _newSalt();
     _users[ph] = {
