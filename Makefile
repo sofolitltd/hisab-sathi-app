@@ -16,7 +16,7 @@ help:
 	@echo "make devices     - ডিভাইসের তালিকা"
 	@echo "make web         - ওয়েব বিল্ড (WebAssembly, পুরোনো ব্রাউজারে নিজে থেকে JS) -> build/web"
 	@echo "make web-run     - ওয়েব বিল্ড লোকালি চালু (http://localhost:8090)"
-	@echo "make web-deploy  - build/web Vercel-এ প্রোডাকশনে তোলা"
+	@echo "make web-deploy  - ওয়েব বিল্ড করে https://hisabsathiweb.vercel.app-এ তোলা"
 
 run:
 	$(MAKE) -C $(API_DIR) run PORT=$(API_PORT)
@@ -46,6 +46,10 @@ web:
 web-run:
 	flutter run -d chrome --wasm --web-port 8090 --dart-define=API_URL=http://localhost:$(API_PORT)
 
+# https://hisabsathiweb.vercel.app — Vercel প্রজেক্ট hisabsathiweb (SofolIT)।
+# বিল্ডে build/web মুছে যায়, তাই লিংকের বদলে প্রজেক্ট আইডি দিয়ে পাঠানো হয়।
 # build/web-এর vercel.json (web/ থেকে আসে) হেডার আর ক্যাশ ঠিক করে।
+WEB_ORG     := team_3x5NXJtngvjg3hIt08dA9T7I
+WEB_PROJECT := prj_3oeu0IQPrDRPU7nXYaHPSWTIFAvV
 web-deploy: web
-	cd build/web && vercel deploy --prod
+	cd build/web && VERCEL_ORG_ID=$(WEB_ORG) VERCEL_PROJECT_ID=$(WEB_PROJECT) vercel deploy --prod --yes

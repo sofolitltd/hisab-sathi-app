@@ -3,6 +3,7 @@
 ব্যক্তিগত দেনা-পাওনার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ। Flutter, অফলাইন-ফার্স্ট (SQLite), চাইলে অনলাইন ব্যাকআপ ও সিঙ্ক।
 
 - সাইট ও ডাউনলোড: https://hisabsathibd.vercel.app
+- ওয়েব অ্যাপ (iPhone, কম্পিউটার): https://hisabsathiweb.vercel.app — iPhone-এ Safari-র শেয়ার মেনু থেকে "Home Screen-এ যোগ করুন"
 - সার্ভার (API): [sofolitltd/hisab-sathi-api](https://github.com/sofolitltd/hisab-sathi-api)
 
 ## সুবিধা
@@ -25,6 +26,14 @@ make run      # লোকাল API সার্ভার চালু (../hisab
 
 সার্ভারের ঠিকানা বদলাতে: `flutter run --dart-define=API_URL=https://...`
 রিলিজ বিল্ডে ডিফল্ট ঠিকানা [lib/core/config.dart](lib/core/config.dart)-এ।
+
+## ওয়েব
+```bash
+make web          # WebAssembly বিল্ড -> build/web (পুরোনো ব্রাউজারে নিজে থেকে JavaScript)
+make web-run      # Chrome-এ, লোকাল সার্ভার দিয়ে
+make web-deploy   # বিল্ড করে hisabsathiweb.vercel.app-এ তোলা
+```
+ওয়েবে রিমাইন্ডার নোটিফিকেশন, কন্টাক্ট থেকে নেওয়া আর বলে লেখা নেই। ব্রাউজার অনেকদিন না খুললে ডাটা মুছে দিতে পারে, তাই লগইন করে সিঙ্ক চালু রাখা জরুরি।
 
 ## রিলিজ বিল্ড
 `android/key.properties` (গিটে নেই) আর কীস্টোর থাকতে হবে, নইলে ডিবাগ কী দিয়ে সাইন হয়।
