@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
@@ -20,14 +21,17 @@ class PhoneField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: const Icon(Icons.phone_outlined),
-        suffixIcon: IconButton(
-          tooltip: 'কন্টাক্ট থেকে নিন',
-          icon: const Icon(Icons.contacts_outlined),
-          onPressed: () async {
-            final p = await pickContact();
-            if (p != null) controller.text = p.phone;
-          },
-        ),
+        // ব্রাউজার ফোনের কন্টাক্ট পড়তে পারে না।
+        suffixIcon: kIsWeb
+            ? null
+            : IconButton(
+                tooltip: 'কন্টাক্ট থেকে নিন',
+                icon: const Icon(Icons.contacts_outlined),
+                onPressed: () async {
+                  final p = await pickContact();
+                  if (p != null) controller.text = p.phone;
+                },
+              ),
       ),
     );
   }

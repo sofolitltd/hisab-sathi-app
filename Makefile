@@ -5,7 +5,7 @@ LAN_IP   := $(shell ipconfig getifaddr en0)
 API_PORT := 8080
 PROD_API := https://hisabsathibd.vercel.app
 
-.PHONY: help run run-e-l run-e-p run-r-l run-r-p devices
+.PHONY: help run run-e-l run-e-p run-r-l run-r-p devices web web-run web-deploy
 
 help:
 	@echo "make run         - Go সার্ভার চালু (go run .)"
@@ -14,6 +14,9 @@ help:
 	@echo "make run-r-l     - আসল ফোনে অ্যাপ চালু, লোকাল সার্ভার দিয়ে, Mac-এর LAN IP (ঐচ্ছিক: DEVICE=<id>)"
 	@echo "make run-r-p     - আসল ফোনে অ্যাপ চালু, লাইভ API ($(PROD_API)) দিয়ে (ঐচ্ছিক: DEVICE=<id>)"
 	@echo "make devices     - ডিভাইসের তালিকা"
+	@echo "make web         - ওয়েব বিল্ড (WebAssembly, পুরোনো ব্রাউজারে নিজে থেকে JS) -> build/web"
+	@echo "make web-run     - ওয়েব বিল্ড লোকালি চালু (http://localhost:8090)"
+	@echo "make web-deploy  - build/web Vercel-এ প্রোডাকশনে তোলা"
 
 run:
 	$(MAKE) -C $(API_DIR) run PORT=$(API_PORT)
@@ -34,3 +37,15 @@ run-r-p:
 
 devices:
 	flutter devices
+
+# রিলিজ বিল্ডে API নিজে থেকেই লাইভ সার্ভার (lib/core/config.dart)।
+# sqflite_common_ffi_web আপডেট করলে আগে: dart run sqflite_common_ffi_web:setup --force
+web:
+	flutter build web --wasm --release
+
+web-run:
+	flutter run -d chrome --wasm --web-port 8090 --dart-define=API_URL=http://localhost:$(API_PORT)
+
+# build/web-এর vercel.json (web/ থেকে আসে) হেডার আর ক্যাশ ঠিক করে।
+web-deploy: web
+	cd build/web && vercel deploy --prod

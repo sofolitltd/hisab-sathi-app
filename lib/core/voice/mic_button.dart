@@ -99,6 +99,8 @@ class _MicButtonState extends State<MicButton> {
 
   @override
   Widget build(BuildContext context) {
+    // ব্রাউজারে বলে লেখা চালু নেই, তাই বোতামও দেখানো হয় না।
+    if (kIsWeb) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     return IconButton(
       tooltip: _listening ? 'থামান' : 'বলে লিখুন',

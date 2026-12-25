@@ -41,9 +41,17 @@ class _StatementPreviewState extends State<_StatementPreview> {
     setState(() => _sharing = true);
     try {
       final c = widget.customer;
-      final dir = await getTemporaryDirectory();
-      final file = File(p.join(dir.path, 'hisab_${c.id}.png'));
-      await file.writeAsBytes(widget.png);
+      final name = 'hisab_${c.id}.png';
+      final XFile image;
+      if (kIsWeb) {
+        // ব্রাউজারে ফাইল লেখার জায়গা নেই — ছবি সরাসরি শেয়ারে যায়
+        // (iPhone-এ শেয়ার শিট, কম্পিউটারে ডাউনলোড)।
+        image = XFile.fromData(widget.png, name: name, mimeType: 'image/png');
+      } else {
+        final file = File(p.join((await getTemporaryDirectory()).path, name));
+        await file.writeAsBytes(widget.png);
+        image = XFile(file.path, mimeType: 'image/png');
+      }
       // মেসেজটা অন্যজন পড়বে, তাই তার দিক থেকে লেখা
       final text = !c.hasDue
           ? '${c.name}, আপনার হিসাবের বিবরণ।'
@@ -51,10 +59,7 @@ class _StatementPreviewState extends State<_StatementPreview> {
           ? '${c.name}, আপনার কাছে আমার পাওনা ${taka(c.balance)}। বিস্তারিত ছবিতে।'
           : '${c.name}, আমার কাছে আপনি পাবেন ${taka(c.balance)}। বিস্তারিত ছবিতে।';
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'image/png')],
-          text: text,
-        ),
+        ShareParams(files: [image], fileNameOverrides: [name], text: text),
       );
     } catch (_) {
       if (mounted) toast(context, 'শেয়ার করা যায়নি');
