@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -42,9 +42,8 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
   late var _unit = widget.product?.unit ?? ProductUnit.piece;
   bool _saving = false;
 
-  static String _fmt(double v) => v == v.roundToDouble()
-      ? v.toStringAsFixed(0)
-      : v.toStringAsFixed(2);
+  static String _fmt(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
   @override
   void dispose() {

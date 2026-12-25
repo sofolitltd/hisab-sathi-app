@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// পিল-শেপ ট্যাব — ক্যাপসুল ব্যাকগ্রাউন্ডে বাছাই করা অংশ ভরা রঙে। খাতা
 /// বাছাই (পাওনা/দেনা) আর আয়-ব্যয় রিপোর্টের ট্যাব, দুই জায়গাতেই একই রকম।

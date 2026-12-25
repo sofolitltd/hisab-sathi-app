@@ -36,11 +36,13 @@ extension StoreStats on Store {
     final to = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
     final p = await profitBetween(from, to);
     final expense = await expenseTotalBetween(from, to);
+    final income = await expenseTotalBetween(from, to, income: true);
     return TradeTotals(
       sales: p.sales,
       profit: p.profit,
       purchaseCost: p.purchaseCost,
       expense: expense,
+      income: income,
     );
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -6,13 +6,14 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/purchase_sale/product_form_sheet.dart';
 
 /// প্রোডাক্ট লিস্ট থেকে বাছাই — না থাকলে এখান থেকেই নতুন বানানো যায়।
-Future<Product?> pickProduct(BuildContext context) => showModalBottomSheet<Product>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (_) => const _ProductPicker(),
-);
+Future<Product?> pickProduct(BuildContext context) =>
+    showModalBottomSheet<Product>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const _ProductPicker(),
+    );
 
 class _ProductPicker extends StatefulWidget {
   const _ProductPicker();
@@ -34,7 +35,9 @@ class _ProductPickerState extends State<_ProductPicker> {
   List<Product> _visible() {
     final q = _search.text.trim().toLowerCase();
     if (q.isEmpty) return _store.products;
-    return _store.products.where((p) => p.name.toLowerCase().contains(q)).toList();
+    return _store.products
+        .where((p) => p.name.toLowerCase().contains(q))
+        .toList();
   }
 
   Future<void> _addNew() async {
@@ -54,7 +57,9 @@ class _ProductPickerState extends State<_ProductPicker> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('"${p.name}" মুছবেন?'),
-        content: const Text('এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।'),
+        content: const Text(
+          'এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

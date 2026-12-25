@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:image/image.dart' as img;
@@ -64,6 +65,12 @@ Future<String> photoToData(String photo) async {
   } catch (_) {
     return '';
   }
+}
+
+/// সার্ভারের `md5(photo)`-এর সাথে মেলানোর hash; ছবি না থাকলে ফাঁকা।
+Future<String> photoHash(String photo) async {
+  final data = await photoToData(photo);
+  return data.isEmpty ? '' : md5.convert(utf8.encode(data)).toString();
 }
 
 /// সার্ভার থেকে আসা data URI লোকাল ফাইলে রাখে (ওয়েবে data URI-ই থাকে)।

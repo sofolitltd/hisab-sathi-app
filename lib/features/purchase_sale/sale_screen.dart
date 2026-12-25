@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/ledger.dart';
@@ -105,9 +105,9 @@ class _SaleScreenState extends State<SaleScreen> {
 
   double get _due => (_total - _receivedValue).clamp(0, double.infinity);
 
-  double get _todayTotalSales =>
-      _today.fold(0.0, (s, e) => s + e.totalAmount);
-  double get _todayTotalProfit => _today.fold(0.0, (s, e) => s + (e.profit ?? 0));
+  double get _todayTotalSales => _today.fold(0.0, (s, e) => s + e.totalAmount);
+  double get _todayTotalProfit =>
+      _today.fold(0.0, (s, e) => s + (e.profit ?? 0));
   double get _todayTotalDue => _today.fold(0.0, (s, e) => s + e.due);
 
   /// প্রোডাক্ট লিস্টে যুক্ত করার পর সেল ফর্মটা পুরোপুরি খালি — নতুন করে বিক্রয় ঢোকানো শুরু হবে।
@@ -133,8 +133,7 @@ class _SaleScreenState extends State<SaleScreen> {
     );
     if (d == null) return;
     setState(
-      () =>
-          _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute),
+      () => _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute),
     );
   }
 
@@ -220,8 +219,9 @@ class _SaleScreenState extends State<SaleScreen> {
     final profit = matched == null
         ? null
         : _receivedValue - matched.buyPrice * _quantityValue;
-    final profitPct =
-        profit != null && _receivedValue > 0 ? profit / _receivedValue * 100 : 0;
+    final profitPct = profit != null && _receivedValue > 0
+        ? profit / _receivedValue * 100
+        : 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -381,7 +381,8 @@ class _SaleScreenState extends State<SaleScreen> {
                         decimal: true,
                       ),
                       decoration: const InputDecoration(
-                        hintText: 'লাভ (ঐচ্ছিক) — প্রোডাক্ট না থাকলে হাতে লিখুন',
+                        hintText:
+                            'লাভ (ঐচ্ছিক) — প্রোডাক্ট না থাকলে হাতে লিখুন',
                         prefixIcon: Icon(Icons.trending_up_rounded),
                         prefixText: '৳ ',
                       ),
@@ -399,7 +400,8 @@ class _SaleScreenState extends State<SaleScreen> {
                     )
                   else
                     EntryNameField(
-                      hint: 'কাস্টমারের নাম (ঐচ্ছিক) — নতুন হলে এখানেই যুক্ত হবে',
+                      hint:
+                          'কাস্টমারের নাম (ঐচ্ছিক) — নতুন হলে এখানেই যুক্ত হবে',
                       text: LedgerText.of(Ledger.pabo),
                       autofocus: false,
                       onChanged: (t) => setState(() => _typedCustomerName = t),
@@ -471,7 +473,9 @@ class _SaleScreenState extends State<SaleScreen> {
           ),
           const SizedBox(height: 12),
           FilledButton.tonalIcon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             onPressed: () async {
               await Navigator.push(
                 context,

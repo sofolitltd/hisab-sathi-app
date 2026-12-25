@@ -20,15 +20,15 @@ Future<Map<String, dynamic>> apiRequest(
   String path, {
   Map<String, Object?>? body,
   String? token,
+  Duration timeout = const Duration(seconds: 25),
 }) async {
   final authed = token != null;
   final req = http.Request(method, Uri.parse('$apiBase$path'));
   req.headers['Content-Type'] = 'application/json';
   if (authed) req.headers['Authorization'] = 'Bearer $token';
   if (body != null) req.body = jsonEncode(body);
-  final res = await http.Response.fromStream(
-    await req.send().timeout(const Duration(seconds: 25)),
-  );
+  final res = await http.Response.fromStream(await req.send().timeout(timeout))
+      .timeout(timeout);
   final data = res.body.isEmpty
       ? <String, dynamic>{}
       : jsonDecode(res.body) as Map<String, dynamic>;
@@ -49,7 +49,9 @@ Future<Map<String, Object?>> customerJson(Map<String, Object?> r) async => {
   'extra_phones': r['extra_phones'],
   'plan': r['plan'],
   'address': r['address'],
-  'photo': await photoToData(r['photo'] as String? ?? ''),
+  // নতুন ছবি এখনো না নামলে ছবি পাঠানো হয় না — সার্ভার নিজেরটাই রাখে।
+  if ((r['photo_pending'] as String? ?? '').isEmpty)
+    'photo': await photoToData(r['photo'] as String? ?? ''),
   'due_date': r['due_date'],
   'reminder_at': r['reminder_at'],
   'created_at': r['created_at'],
@@ -118,6 +120,7 @@ Map<String, Object?> purchaseJson(Map<String, Object?> r) => {
 
 Map<String, Object?> expenseJson(Map<String, Object?> r) => {
   'uid': r['uid'],
+  'kind': r['kind'] ?? 'expense',
   'category': r['category'],
   'amount': r['amount'],
   'date': r['date'],

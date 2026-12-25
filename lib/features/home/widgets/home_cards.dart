@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
@@ -162,7 +162,9 @@ class _Total extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              overdue >= 0.01 ? 'মেয়াদ পার ${taka(overdue)}' : 'মেয়াদ পার নেই',
+              overdue >= 0.01
+                  ? 'মেয়াদ পার ${taka(overdue)}'
+                  : 'মেয়াদ পার নেই',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -233,8 +235,12 @@ class TodayCard extends StatelessWidget {
     required this.net,
     required this.got,
     required this.gave,
+    this.shop = true,
   });
   final double income, expense, net, got, gave;
+
+  /// দোকান হলে "নিট লাভ", নইলে "হাতে থাকল"।
+  final bool shop;
 
   @override
   Widget build(BuildContext context) {
@@ -249,8 +255,10 @@ class TodayCard extends StatelessWidget {
                 _Stat('আয়', taka(income), saleColor),
                 _Stat('ব্যয়', taka(expense), expenseColor),
                 _Stat(
-                  net < 0 ? 'নিট লোকসান' : 'নিট লাভ',
-                  taka(net),
+                  shop
+                      ? (net < 0 ? 'নিট লোকসান' : 'নিট লাভ')
+                      : (net < 0 ? 'ঘাটতি' : 'হাতে থাকল'),
+                  taka(shop ? net : net.abs()),
                   net < 0 ? bakiColor : cs.primary,
                 ),
               ],
@@ -321,8 +329,10 @@ class AttentionCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: ListTile(
       onTap: onTap,
-      leading: const Icon(Icons.notifications_active_outlined,
-          color: Color(0xFFB45309)),
+      leading: const Icon(
+        Icons.notifications_active_outlined,
+        color: Color(0xFFB45309),
+      ),
       title: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: const Text('আদায়/পরিশোধ দেখুন'),
       trailing: const Icon(Icons.chevron_right_rounded),

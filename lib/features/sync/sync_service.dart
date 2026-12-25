@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
 import 'package:hisab_sathi/features/sync/sync_api.dart';
 import 'package:hisab_sathi/features/sync/sync_pin_store.dart';
+
+typedef _Row = Map<String, Object?>;
 
 /// লোকাল SQLite ↔ অনলাইন সার্ভার সিঙ্ক। অ্যাপ আগের মতো অফলাইনেই চলে;
 /// ইন্টারনেট থাকলে `dirty` রেকর্ড পাঠায়, আর সার্ভারের নতুন পরিবর্তন নামায়।
@@ -26,6 +30,9 @@ class SyncService extends ChangeNotifier {
   static const _kLogsOk = 'sync_logs_ok';
   static const _chunk = 200;
 
+  /// এক রিকুয়েস্টের সর্বোচ্চ মাপ (Vercel-এর সীমা ৪.৫ MB, ধীর নেটের জন্য আরও কম)।
+  static const _maxBytes = 1500 * 1024;
+
   late SharedPreferences _prefs;
   Timer? _debounce;
   bool _again = false;
@@ -42,6 +49,13 @@ class SyncService extends ChangeNotifier {
   int pending = 0;
 
   bool get loggedIn => token != null;
+
+  /// অ্যাকাউন্ট/ডাটাবেস বদলালে বাকি থাকা সিঙ্কের সংখ্যা নতুন করে গোনা।
+  Future<void> refreshPending() async {
+    pending = await Store.instance.pendingSyncCount();
+    notifyListeners();
+  }
+
   int get _cursor => _prefs.getInt(_kCursor) ?? 0;
 
   Future<void> init() async {
@@ -53,6 +67,7 @@ class SyncService extends ChangeNotifier {
     lastPushed = _prefs.getInt(_kLastPushed) ?? 0;
     lastPulled = _prefs.getInt(_kLastPulled) ?? 0;
     Store.instance.onLocalChange = schedule;
+    UserTypeService.instance.onChanged = _pushUserType;
     pending = await Store.instance.pendingSyncCount();
     // ইন্টারনেট না থাকলে আবার চেষ্টার জন্য।
     Timer.periodic(const Duration(minutes: 2), (_) {
@@ -81,10 +96,17 @@ class SyncService extends ChangeNotifier {
 
   /// সফল হলে null, নইলে বাংলা ত্রুটির বার্তা।
   Future<String?> login(String phone, String pin) =>
-      _auth('/auth/login', phone, pin);
+      _auth('/auth/login', phone, pin, cancelAuth());
 
   Future<String?> register(String phone, String pin) =>
-      _auth('/auth/register', phone, pin);
+      _auth('/auth/register', phone, pin, cancelAuth());
+
+  int _attempt = 0;
+  static const _cancelled = 'লগইন বাতিল হয়েছে';
+
+  /// চলমান লগইন বাতিল করে নতুন চেষ্টার নম্বর দেয়। লগআউট বা অন্য অ্যাকাউন্টে
+  /// ঢোকার পরে আগের চেষ্টার উত্তর এলে যেন আবার আগের অ্যাকাউন্টে ফিরে না যায়।
+  int cancelAuth() => ++_attempt;
 
   static const _existsMsg = 'এই নম্বরে আগেই অ্যাকাউন্ট আছে';
 
@@ -94,10 +116,12 @@ class SyncService extends ChangeNotifier {
 
   /// অ্যাপের লগইনের পরে একই নম্বর ও PIN দিয়ে সার্ভারে সংযোগ: অ্যাকাউন্ট না থাকলে
   /// খোলে, থাকলে লগইন করে। ব্যর্থ হলে ত্রুটি দেখায় (অফলাইনে চুপচাপ পরে আবার চেষ্টা)।
-  Future<String?> connect(String phone, String pin) async {
+  Future<String?> connect(String phone, String pin, {int? attempt}) async {
+    final n = attempt ?? cancelAuth();
     hintPhone = phone;
-    var err = await register(phone, pin);
-    if (err == _existsMsg) err = await login(phone, pin);
+    var err = await _auth('/auth/register', phone, pin, n);
+    if (err == _existsMsg) err = await _auth('/auth/login', phone, pin, n);
+    if (n != _attempt) return _cancelled;
     if (err == null) {
       await SyncPinStore.save(pin);
     } else if (err == offlineMsg) {
@@ -123,9 +147,10 @@ class SyncService extends ChangeNotifier {
     final ph = AuthService.instance.account?.phone ?? phone;
     if (ph == null) return;
     _connecting = true;
+    final attempt = _attempt;
     try {
       final pin = await SyncPinStore.read();
-      if (pin != null) await connect(ph, pin);
+      if (pin != null) await connect(ph, pin, attempt: attempt);
     } catch (_) {
     } finally {
       _connecting = false;
@@ -153,7 +178,13 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<String?> _auth(String path, String phone, String pin) async {
+  Future<String?> _auth(
+    String path,
+    String phone,
+    String pin,
+    int attempt,
+  ) async {
+    if (attempt != _attempt) return _cancelled;
     try {
       final res = await _send(
         'POST',
@@ -161,7 +192,14 @@ class SyncService extends ChangeNotifier {
         body: {'phone': phone, 'pin': pin},
         authed: false,
       );
+      if (attempt != _attempt) return _cancelled;
       final changedUser = _prefs.getString(_kPhone) != res['phone'];
+      _debounce?.cancel();
+      // আগে ওই অ্যাকাউন্টের নিজের ডাটাবেসে যাওয়া — নইলে এই ফোনে খোলা অন্য
+      // অ্যাকাউন্টের খাতা নতুন অ্যাকাউন্টের সার্ভারে চলে যেত।
+      token = null;
+      await Store.instance.switchTo(res['phone'] as String);
+      if (attempt != _attempt) return _cancelled;
       token = res['token'] as String;
       this.phone = res['phone'] as String;
       await _prefs.setString(_kToken, token!);
@@ -170,10 +208,16 @@ class SyncService extends ChangeNotifier {
       if (changedUser) {
         await _prefs.setInt(_kCursor, 0);
         await Store.instance.markAllDirty();
-        pending = await Store.instance.pendingSyncCount();
       }
+      pending = await Store.instance.pendingSyncCount();
       error = null;
       notifyListeners();
+      unawaited(
+        UserTypeService.instance.fromServer(
+          this.phone!,
+          res['user_type'] as String?,
+        ),
+      );
       // সিঙ্ক শিট থেকে সরাসরি সংযোগ হলেও অ্যাপের লগইন অবস্থা মিলিয়ে রাখা —
       // নইলে ব্যাকআপ আসলে চালু থাকলেও প্রোফাইলে "লগইন করা নেই" দেখায়।
       unawaited(AuthService.instance.syncLoggedIn(this.phone!, pin));
@@ -186,8 +230,18 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  /// "আপনি কে?" বাছাই সার্ভারে রাখা, যাতে অন্য ফোনেও একই থাকে। পুরোনো
+  /// সার্ভার বা ইন্টারনেট না থাকলে চুপচাপ বাদ — পরের লগইনে আবার যায়।
+  Future<void> _pushUserType(UserType type) async {
+    if (!loggedIn) return;
+    try {
+      await _send('POST', '/auth/profile', body: {'user_type': type.name});
+    } catch (_) {}
+  }
+
   /// লগআউট করলে এই ফোনের ডাটা মোছে না।
   Future<void> logout() async {
+    cancelAuth();
     _debounce?.cancel();
     token = null;
     error = null;
@@ -210,130 +264,89 @@ class SyncService extends ChangeNotifier {
       _again = true;
       return;
     }
+    final store = Store.instance;
+    // পুরো সিঙ্কটা এই অ্যাকাউন্টের টোকেন আর ডাটাবেসেই বাঁধা। মাঝখানে অ্যাকাউন্ট
+    // বদলালে forSession থামিয়ে দেয়, কিছুই অন্য অ্যাকাউন্টে যায় না।
+    if (store.owner != phone) return;
+    final session = store.session;
+    final token = this.token!;
+    bool current() => store.session == session && this.token == token;
+
     syncing = true;
     error = null;
     notifyListeners();
-    final store = Store.instance;
     try {
-      final d = await store.dirtyRows();
-      final cs = [for (final r in d.customers) await customerJson(r)];
-      final es = d.entries.map(entryJson).toList();
       final logsOk = _prefs.getBool(_kLogsOk) ?? false;
-      final ls = logsOk ? d.logs.map(logJson).toList() : const [];
-      final ps = d.products.map(productJson).toList();
-      final sls = d.sales.map(saleJson).toList();
-      final pus = d.purchases.map(purchaseJson).toList();
-      final exs = d.expenses.map(expenseJson).toList();
-      for (var i = 0; i < cs.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'customers': cs.skip(i).take(_chunk).toList(), 'entries': []},
-        );
+      final d = await store.forSession(session, store.dirtyRows);
+      var pushed = 0;
+      for (final (table, key, rows, toJson)
+          in <(String, String, List<_Row>, FutureOr<_Row> Function(_Row))>[
+            ('customers', 'customers', d.customers, customerJson),
+            ('entries', 'entries', d.entries, entryJson),
+            if (logsOk) ('contact_logs', 'logs', d.logs, logJson),
+            ('products', 'products', d.products, productJson),
+            ('sales', 'sales', d.sales, saleJson),
+            ('purchases', 'purchases', d.purchases, purchaseJson),
+            ('expenses', 'expenses', d.expenses, expenseJson),
+          ]) {
+        await _push(session, token, table, key, rows, toJson);
+        pushed += rows.length;
       }
-      for (var i = 0; i < es.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'customers': [], 'entries': es.skip(i).take(_chunk).toList()},
-        );
-      }
-      for (var i = 0; i < ls.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {
-            'customers': [],
-            'entries': [],
-            'logs': ls.skip(i).take(_chunk).toList(),
-          },
-        );
-      }
-      for (var i = 0; i < ps.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'products': ps.skip(i).take(_chunk).toList()},
-        );
-      }
-      for (var i = 0; i < sls.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'sales': sls.skip(i).take(_chunk).toList()},
-        );
-      }
-      for (var i = 0; i < pus.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'purchases': pus.skip(i).take(_chunk).toList()},
-        );
-      }
-      for (var i = 0; i < exs.length; i += _chunk) {
-        await _send(
-          'POST',
-          '/sync/push',
-          body: {'expenses': exs.skip(i).take(_chunk).toList()},
-        );
-      }
-      await store.markPushed('customers', d.customers);
-      await store.markPushed('entries', d.entries);
-      if (logsOk) await store.markPushed('contact_logs', d.logs);
-      await store.markPushed('products', d.products);
-      await store.markPushed('sales', d.sales);
-      await store.markPushed('purchases', d.purchases);
-      await store.markPushed('expenses', d.expenses);
 
-      final res = await _send('GET', '/sync/pull?since=$_cursor');
-      final logs = (res['logs'] as List?) ?? const [];
-      final products = (res['products'] as List?) ?? const [];
-      final sales = (res['sales'] as List?) ?? const [];
-      final purchases = (res['purchases'] as List?) ?? const [];
-      final expenses = (res['expenses'] as List?) ?? const [];
-      await store.applyRemote(
-        res['customers'] as List,
-        res['entries'] as List,
-        logs,
-        products,
-        sales,
-        purchases,
-        expenses,
+      final res = await _request(
+        token,
+        'GET',
+        '/sync/pull?since=$_cursor&photos=0',
       );
-      await _prefs.setInt(_kCursor, res['cursor'] as int);
+      List list(String key) => (res[key] as List?) ?? const [];
+      await store.forSession(session, () async {
+        await store.applyRemote(
+          list('customers'),
+          list('entries'),
+          list('logs'),
+          list('products'),
+          list('sales'),
+          list('purchases'),
+          list('expenses'),
+        );
+        await _prefs.setInt(_kCursor, res['cursor'] as int);
+      });
       if (!logsOk && res.containsKey('logs')) {
         // সার্ভার নতুন — জমে থাকা ইতিহাস পরের সিঙ্কেই যাবে
         await _prefs.setBool(_kLogsOk, true);
         _again = true;
       }
-      lastSyncAt = DateTime.now();
-      lastPushed =
-          d.customers.length +
-          d.entries.length +
-          ls.length +
-          ps.length +
-          sls.length +
-          pus.length +
-          exs.length;
-      lastPulled =
-          (res['customers'] as List).length +
-          (res['entries'] as List).length +
-          logs.length +
-          products.length +
-          sales.length +
-          purchases.length +
-          expenses.length;
-      await _prefs.setInt(_kLastAt, lastSyncAt!.millisecondsSinceEpoch);
-      await _prefs.setInt(_kLastPushed, lastPushed);
-      await _prefs.setInt(_kLastPulled, lastPulled);
+      await _pullPhotos(session, token);
+
+      if (current()) {
+        lastSyncAt = DateTime.now();
+        lastPushed = pushed;
+        lastPulled = [
+          'customers',
+          'entries',
+          'logs',
+          'products',
+          'sales',
+          'purchases',
+          'expenses',
+        ].fold(0, (n, k) => n + list(k).length);
+        await _prefs.setInt(_kLastAt, lastSyncAt!.millisecondsSinceEpoch);
+        await _prefs.setInt(_kLastPushed, lastPushed);
+        await _prefs.setInt(_kLastPulled, lastPulled);
+      }
+    } on AccountSwitched {
+      // অন্য অ্যাকাউন্টে চলে গেছে — বাকিটা এই অ্যাকাউন্টে ফিরলে হবে।
     } on ApiError catch (e) {
-      error = e.message;
-      if (e.unauthorized) {
-        await _dropToken();
-        unawaited(retryConnect());
+      if (current()) {
+        error = e.message;
+        if (e.unauthorized) {
+          await _dropToken();
+          // syncing শেষ না হলে retryConnect কিছু করে না, তাই finally-র পরে।
+          Timer.run(retryConnect);
+        }
       }
     } catch (_) {
-      error = offlineMsg;
+      if (current()) error = offlineMsg;
     } finally {
       syncing = false;
       pending = await store.pendingSyncCount();
@@ -344,6 +357,88 @@ class SyncService extends ChangeNotifier {
       unawaited(syncNow());
     }
   }
+
+  /// [rows] ছোট ছোট ভাগে পাঠায় — সর্বোচ্চ [_chunk] রেকর্ড বা [_maxBytes]। প্রতিটা
+  /// ভাগ পৌঁছালেই চিহ্ন দেয়, তাই মাঝপথে নেট গেলে আবার শুরু থেকে পাঠাতে হয় না।
+  Future<void> _push(
+    int session,
+    String token,
+    String table,
+    String key,
+    List<_Row> rows,
+    FutureOr<_Row> Function(_Row) toJson,
+  ) async {
+    var json = <Map<String, Object?>>[];
+    var sent = <Map<String, Object?>>[];
+    var bytes = 0;
+
+    Future<void> flush() async {
+      if (sent.isEmpty) return;
+      // অ্যাকাউন্ট বদলে গেলে আর পাঠানোর দরকার নেই।
+      await Store.instance.forSession(session, () async {});
+      await _request(token, 'POST', '/sync/push', body: {key: json});
+      final done = sent;
+      await Store.instance.forSession(
+        session,
+        () => Store.instance.markPushed(table, done),
+      );
+      json = [];
+      sent = [];
+      bytes = 0;
+    }
+
+    for (final r in rows) {
+      final j = await toJson(r);
+      final size = utf8.encode(jsonEncode(j)).length;
+      if (sent.length >= _chunk || bytes + size > _maxBytes) await flush();
+      json.add(j);
+      sent.add(r);
+      bytes += size;
+    }
+    await flush();
+  }
+
+  /// নতুন ছবিগুলো ভাগে ভাগে নামায়। কোনগুলো বাকি তা ডাটাবেসে থাকে, তাই মাঝপথে
+  /// থামলে পরের সিঙ্কে বাকিগুলো আসে।
+  Future<void> _pullPhotos(int session, String token) async {
+    final store = Store.instance;
+    while (true) {
+      final uids = await store.forSession(
+        session,
+        () => store.pendingPhotos(50),
+      );
+      if (uids.isEmpty) return;
+      final res = await _request(
+        token,
+        'POST',
+        '/sync/photos',
+        body: {'uids': uids},
+      );
+      final done = (res['done'] as List).cast<String>();
+      if (done.isEmpty) return;
+      await store.forSession(
+        session,
+        () => store.applyPhotos(done, {
+          for (final p in (res['photos'] as List).cast<Map<String, dynamic>>())
+            p['uid'] as String: p['photo'] as String,
+        }),
+      );
+    }
+  }
+
+  /// সিঙ্কের রিকুয়েস্ট — ছবিসহ ধীর নেটে সময় লাগে, তাই বেশি অপেক্ষা।
+  Future<Map<String, dynamic>> _request(
+    String token,
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+  }) => apiRequest(
+    method,
+    path,
+    body: body,
+    token: token,
+    timeout: const Duration(seconds: 60),
+  );
 
   Future<Map<String, dynamic>> _send(
     String method,

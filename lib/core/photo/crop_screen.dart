@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ছবির বর্গাকার অংশ বাছাই — আঙুলে সরানো ও পিঞ্চ করে বড়-ছোট করা যায়।
 /// গোল দাগটা অ্যাভাটারে যতটুকু দেখা যাবে তা দেখায়। ফেরত দেয় মূল ছবির

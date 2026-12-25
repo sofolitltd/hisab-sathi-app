@@ -50,6 +50,8 @@ extension StoreCustomers on Store {
         ..._phoneColumns(phones),
         'address': address.trim(),
         'photo': photo,
+        // নিজে ছবি বদলালে সার্ভারের পুরোনোটা আর নামানোর দরকার নেই।
+        if (old != photo) 'photo_pending': '',
       }),
       where: 'id = ?',
       whereArgs: [id],
@@ -72,7 +74,7 @@ extension StoreCustomers on Store {
     await _db.transaction((txn) async {
       await txn.update(
         'customers',
-        _touch({'deleted': 1, 'photo': ''}),
+        _touch({'deleted': 1, 'photo': '', 'photo_pending': ''}),
         where: 'id = ?',
         whereArgs: [id],
       );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -7,7 +7,7 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/entries/widgets/note_field.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/expense_category_field.dart';
 
-/// আগের ব্যয়ের বিস্তারিত — ক্যাটেগরি/টাকা/নোট/তারিখ এডিট বা পুরোটা মোছা।
+/// আগের ব্যয়/আয়ের বিস্তারিত — ক্যাটেগরি/টাকা/নোট/তারিখ এডিট বা পুরোটা মোছা।
 Future<void> showExpenseDetailSheet(BuildContext context, Expense expense) =>
     showModalBottomSheet(
       context: context,
@@ -41,8 +41,12 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
     _loadCategories();
   }
 
+  bool get _income => widget.expense.isIncome;
+  String get _word => _income ? 'আয়' : 'ব্যয়';
+  Color get _color => _income ? saleColor : expenseColor;
+
   Future<void> _loadCategories() async {
-    final list = await Store.instance.expenseCategories();
+    final list = await Store.instance.expenseCategories(income: _income);
     if (mounted) setState(() => _recent = list);
   }
 
@@ -60,7 +64,7 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
       initialDate: _date,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      helpText: 'ব্যয়ের তারিখ',
+      helpText: '$_wordের তারিখ',
     );
     if (d == null) return;
     setState(
@@ -88,7 +92,7 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
     if (!mounted) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('ব্যয় আপডেট হয়েছে')));
+      ..showSnackBar(SnackBar(content: Text('$_word আপডেট হয়েছে')));
     Navigator.pop(context);
   }
 
@@ -96,7 +100,7 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('এই ব্যয় মুছবেন?'),
+        title: Text('এই $_word মুছবেন?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -126,10 +130,13 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'ব্যয় এডিট',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                    '$_word এডিট',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -145,17 +152,21 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
               ],
             ),
             const SizedBox(height: 12),
-            ExpenseCategoryField(controller: _category, recent: _recent),
+            ExpenseCategoryField(
+              controller: _category,
+              recent: _recent,
+              income: _income,
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: expenseColor,
+                color: _color,
               ),
               decoration: const InputDecoration(
                 hintText: 'টাকার অঙ্ক',
@@ -177,7 +188,7 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: expenseColor),
+              style: FilledButton.styleFrom(backgroundColor: _color),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check_rounded),
               label: const Text('সেভ করুন'),

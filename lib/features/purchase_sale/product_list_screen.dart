@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -15,7 +15,9 @@ class ProductListScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('"${p.name}" মুছবেন?'),
-        content: const Text('এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।'),
+        content: const Text(
+          'এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

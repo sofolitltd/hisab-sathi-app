@@ -127,7 +127,16 @@ Future<void> _createPurchaseSaleTables(Database db) async {
 /// v10: sales.product_id আগে NOT NULL ছিল, কিন্তু প্রোডাক্ট ছাড়া (ফ্রি-টেক্সট
 /// নাম) বিক্রয় সেভ করা যাচ্ছে এখন — SQLite-এ কলামের NOT NULL সরাসরি বদলানো যায়
 /// না, তাই টেবিল পুনরায় তৈরি করে ডাটা কপি করা হচ্ছে।
+///
+/// v9-এর টেবিল-তৈরির কোড পরে বদলানো হয়েছিল (product_id nullable, সাথে profit),
+/// তাই v8 থেকে সরাসরি এলে টেবিল আগে থেকেই ঠিক — তখন কিছু করার নেই। আগে এখানে
+/// `SELECT *` কলামের সংখ্যা না মেলায় আপডেট ভেঙে অ্যাপই খুলত না (v1.2.1 → v1.2.2)।
 Future<void> _allowSaleWithoutProduct(Database db) async {
+  final cols = await db.rawQuery('PRAGMA table_info(sales)');
+  final required = cols.any(
+    (c) => c['name'] == 'product_id' && c['notnull'] == 1,
+  );
+  if (!required) return;
   await db.execute('ALTER TABLE sales RENAME TO sales_old');
   await db.execute('''
     CREATE TABLE sales (
@@ -148,7 +157,11 @@ Future<void> _allowSaleWithoutProduct(Database db) async {
       deleted INTEGER NOT NULL DEFAULT 0,
       dirty INTEGER NOT NULL DEFAULT 1
     )''');
-  await db.execute('INSERT INTO sales SELECT * FROM sales_old');
+  const shared =
+      'id, uid, product_id, product_uid, product_name, unit_buy_price, '
+      'unit_sell_price, quantity, customer_id, customer_uid, received_amount, '
+      'date, note, updated_at, deleted, dirty';
+  await db.execute('INSERT INTO sales ($shared) SELECT $shared FROM sales_old');
   await db.execute('DROP TABLE sales_old');
   await db.execute('CREATE INDEX idx_sales_product ON sales(product_id)');
   await db.execute('CREATE INDEX idx_sales_customer ON sales(customer_id)');
@@ -159,6 +172,8 @@ Future<void> _allowSaleWithoutProduct(Database db) async {
 /// রিপোর্টের SUM(profit) স্বয়ংক্রিয়ভাবে NULL বাদ দেয়, তাই আলাদা করে
 /// product_id চেক লাগে না।
 Future<void> _addSalesProfitColumn(Database db) async {
+  final cols = await db.rawQuery('PRAGMA table_info(sales)');
+  if (cols.any((c) => c['name'] == 'profit')) return;
   await db.execute('ALTER TABLE sales ADD COLUMN profit REAL');
 }
 
@@ -208,3 +223,13 @@ Future<void> _createExpensesTable(Database db) async {
     )''');
   await db.execute('CREATE INDEX idx_expenses_date ON expenses(date)');
 }
+
+/// একই টেবিলে সাধারণ আয়ও: kind = 'income' (পুরোনো সব রো ব্যয়)।
+Future<void> _addExpensesKindColumn(Database db) => db.execute(
+  "ALTER TABLE expenses ADD COLUMN kind TEXT NOT NULL DEFAULT 'expense'",
+);
+
+/// v16: সার্ভারে নতুন ছবি আছে কিন্তু এখনো নামেনি — সেই ছবির hash (ফাঁকা = নেই)।
+Future<void> _addPhotoPendingColumn(Database db) => db.execute(
+  "ALTER TABLE customers ADD COLUMN photo_pending TEXT NOT NULL DEFAULT ''",
+);

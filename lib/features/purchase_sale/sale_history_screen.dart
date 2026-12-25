@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -89,7 +89,10 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
               Row(
                 children: [
                   Expanded(
-                    child: TotalCard(label: 'মোট আয়', value: taka(_totalSales)),
+                    child: TotalCard(
+                      label: 'মোট আয়',
+                      value: taka(_totalSales),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(

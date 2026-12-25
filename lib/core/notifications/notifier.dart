@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,11 +10,16 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 
 part 'daily_notifier.dart';
 
 class Notifier {
+  /// ওয়েবে (আর ইউনিট টেস্টে) নোটিফিকেশন নেই।
+  @visibleForTesting
+  static bool disabled = kIsWeb;
+
   static final _plugin = FlutterLocalNotificationsPlugin();
 
   /// নোটিফিকেশনে ট্যাপ করলে কোন কাস্টমার খুলবে।
@@ -27,14 +32,16 @@ class Notifier {
     if (payload == null) return;
     if (payload.startsWith('report:')) {
       final ms = int.tryParse(payload.substring('report:'.length));
-      if (ms != null) openReport.value = DateTime.fromMillisecondsSinceEpoch(ms);
+      if (ms != null) {
+        openReport.value = DateTime.fromMillisecondsSinceEpoch(ms);
+      }
     } else {
       openCustomer.value = int.tryParse(payload);
     }
   }
 
   static Future<void> init() async {
-    if (kIsWeb) return; // ওয়েবে শিডিউলড নোটিফিকেশন নেই
+    if (disabled) return; // ওয়েবে শিডিউলড নোটিফিকেশন নেই
     final prefs = await SharedPreferences.getInstance();
     TimeOfDay? time(String key) {
       final m = prefs.getInt(key);
@@ -145,12 +152,12 @@ class Notifier {
   }
 
   static Future<void> cancel(int id) async {
-    if (kIsWeb) return;
+    if (disabled) return;
     await _plugin.cancel(id: id);
   }
 
   static Future<void> schedule(Customer c) async {
-    if (kIsWeb) return;
+    if (disabled) return;
     await cancel(c.id);
     final at = c.reminderAt;
     if (at == null || !c.hasDue || at.isBefore(DateTime.now())) return;

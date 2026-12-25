@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// শিরোনামসহ একটা কার্ডে সাজানো সেটিংসের সারি।
 class SettingsSection extends StatelessWidget {

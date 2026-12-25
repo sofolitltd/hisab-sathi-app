@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customers/people_list_page.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/recent_tile.dart';
@@ -18,7 +19,11 @@ import 'package:hisab_sathi/features/stats/stats_screen.dart';
 /// করণীয় আর সাম্প্রতিক লেনদেন। নিজে কোনো হিসাব বদলায় না; শুধু দেখায় আর
 /// বিদ্যমান স্ক্রিনে পাঠায়, তাই ডেটা/API-তে কিছু যোগ করতে হয়নি।
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onProfileTap, required this.onTab});
+  const HomeScreen({
+    super.key,
+    required this.onProfileTap,
+    required this.onTab,
+  });
 
   final VoidCallback onProfileTap;
 
@@ -31,7 +36,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _store = Store.instance;
-  double _sales = 0, _profit = 0, _expense = 0, _purchase = 0;
+  double _sales = 0, _profit = 0, _expense = 0, _purchase = 0, _income = 0;
   double _gotToday = 0, _gaveToday = 0;
   List<(Entry, String)> _recent = [];
 
@@ -53,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final to = DateTime(from.year, from.month, from.day, 23, 59, 59, 999);
     final trade = await _store.profitBetween(from, to);
     final expense = await _store.expenseTotalBetween(from, to);
+    final income = await _store.expenseTotalBetween(from, to, income: true);
     final ledger = await _store.totalsBetween(from, null);
     final recent = await _store.recentEntries(5);
     if (!mounted) return;
@@ -61,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _profit = trade.profit;
       _purchase = trade.purchaseCost;
       _expense = expense;
+      _income = income;
       _gotToday = ledger.joma;
       _gaveToday = ledger.baki;
       _recent = recent;
@@ -73,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final shop = UserTypeService.instance.isShop;
     return ListenableBuilder(
       listenable: _store,
       builder: (context, _) {
@@ -135,23 +143,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               icon: Icons.arrow_upward_rounded,
                               label: 'দিলাম',
                               color: bakiColor,
-                              onTap: () => showEntrySheet(
-                                context,
-                                type: EntryType.baki,
-                              ),
+                              onTap: () =>
+                                  showEntrySheet(context, type: EntryType.baki),
                             ),
                             QuickAction(
                               icon: Icons.arrow_downward_rounded,
                               label: 'পেলাম',
                               color: jomaColor,
-                              onTap: () => showEntrySheet(
-                                context,
-                                type: EntryType.joma,
-                              ),
+                              onTap: () =>
+                                  showEntrySheet(context, type: EntryType.joma),
                             ),
                             QuickAction(
-                              icon: Icons.point_of_sale_rounded,
-                              label: 'বিক্রয়',
+                              icon: shop
+                                  ? Icons.point_of_sale_rounded
+                                  : Icons.savings_outlined,
+                              label: shop ? 'বিক্রয়' : 'আয়',
                               color: saleColor,
                               onTap: () => widget.onTab(2),
                             ),
@@ -172,9 +178,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 8),
                         TodayCard(
-                          income: _sales,
-                          expense: _purchase + _expense,
-                          net: _profit - _expense,
+                          shop: shop,
+                          income: shop ? _sales + _income : _income,
+                          expense: (shop ? _purchase : 0) + _expense,
+                          net: (shop ? _profit : 0) + _income - _expense,
                           got: _gotToday,
                           gave: _gaveToday,
                         ),
@@ -184,7 +191,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 8),
                           AttentionCard(
                             text: [
-                              if (dueToday > 0) 'আজ মেয়াদ ${bn(dueToday)} জনের',
+                              if (dueToday > 0)
+                                'আজ মেয়াদ ${bn(dueToday)} জনের',
                               if (overdue.isNotEmpty)
                                 'মেয়াদ পার ${bn(overdue.length)} জন',
                             ].join(' • '),

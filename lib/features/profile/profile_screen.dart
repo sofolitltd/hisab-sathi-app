@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/features/auth/auth_screen.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
+import 'package:hisab_sathi/features/onboarding/user_type_screen.dart';
 import 'package:hisab_sathi/features/profile/change_pin_sheet.dart';
 import 'package:hisab_sathi/features/profile/edit_profile_sheet.dart';
 import 'package:hisab_sathi/features/profile/widgets/ledger_summary_card.dart';
@@ -30,9 +32,12 @@ class ProfileScreen extends StatelessWidget {
           auth,
           Store.instance,
           SyncService.instance,
+          UserTypeService.instance,
         ]),
         builder: (context, _) {
           final acc = auth.account;
+          final type = UserTypeService.instance.current;
+          final shop = UserTypeService.instance.isShop;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
@@ -44,17 +49,36 @@ class ProfileScreen extends StatelessWidget {
                 title: 'আয়-ব্যয়',
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.inventory_2_outlined),
-                    title: const Text('প্রোডাক্ট লিস্ট'),
-                    subtitle: const Text('পণ্য ও কার্ড/ক্যাশ-ইনের দাম ঠিক করুন'),
+                    leading: Icon(type?.icon ?? Icons.badge_outlined),
+                    title: const Text('আপনি কে?'),
+                    subtitle: Text(
+                      type == null
+                          ? 'বাছাই করা হয়নি'
+                          : '${type.label} — সেই অনুযায়ী ক্যাটেগরি',
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const ProductListScreen(),
+                        builder: (_) => const UserTypeScreen(changing: true),
                       ),
                     ),
                   ),
+                  if (shop)
+                    ListTile(
+                      leading: const Icon(Icons.inventory_2_outlined),
+                      title: const Text('প্রোডাক্ট লিস্ট'),
+                      subtitle: const Text(
+                        'পণ্য ও কার্ড/ক্যাশ-ইনের দাম ঠিক করুন',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ProductListScreen(),
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -64,7 +88,11 @@ class ProfileScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.today_outlined),
                     title: const Text('দৈনিক রিপোর্ট'),
-                    subtitle: const Text('পাওনা-দেনা, বিক্রয়, ক্রয় ও ব্যয় — দিন ধরে'),
+                    subtitle: Text(
+                      shop
+                          ? 'পাওনা-দেনা, বিক্রয়, ক্রয় ও ব্যয় — দিন ধরে'
+                          : 'পাওনা-দেনা, আয় ও ব্যয় — দিন ধরে',
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.push(
                       context,

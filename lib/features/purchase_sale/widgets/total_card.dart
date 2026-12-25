@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// মোট/লাভ/বাকির একটা ছোট কার্ড — আইকন ছাড়া, শুধু লেবেল আর বড় অঙ্ক।
 class TotalCard extends StatelessWidget {
-  const TotalCard({super.key, required this.label, required this.value, this.color});
+  const TotalCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.color,
+  });
   final String label;
   final String value;
   final Color? color;

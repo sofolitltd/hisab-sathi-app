@@ -53,10 +53,11 @@ extension StoreSales on Store {
         ? receivedAmount - product.buyPrice * qty
         : manualProfit;
     final saleDate = date ?? DateTime.now();
+    final uid = Store.newUid();
     await _db.insert(
       'sales',
       _touch({
-        'uid': Store.newUid(),
+        'uid': uid,
         'product_id': product?.id,
         'product_uid': product?.uid ?? '',
         'product_name': product?.name ?? name,
@@ -72,25 +73,23 @@ extension StoreSales on Store {
         'profit': profit,
       }),
     );
-    final due = unitSell * qty - discount - receivedAmount;
-    if (customerId != null && due > 0.009) {
-      await addEntry(
-        customerId: customerId,
-        type: EntryType.baki,
-        amount: due,
-        date: saleDate,
-        note: note.trim().isEmpty ? 'আয়: $name' : note.trim(),
-      );
-    }
+    await _syncSaleDue(
+      saleUid: uid,
+      customerId: customerId,
+      customerUid: customerUid,
+      due: unitSell * qty - discount - receivedAmount,
+      date: saleDate,
+      note: _dueNote(note, name),
+    );
     onLocalChange?.call();
     unawaited(scheduleDaily());
   }
 
   /// আগের বিক্রয় এডিট — প্রোডাক্ট/কাস্টমার/নোট/সময়/পরিমাণ/টাকা বদলানো। সেভের সময়
-  /// প্রথমবারের মতোই দাম ও লাভ স্ন্যাপশট নেওয়া হয়। মনে রাখা জরুরি: আগে কাস্টমারের
-  /// ledger-এ যে বাকি এন্ট্রি তৈরি হয়েছিল (থাকলে), সেটা এখানে ছোঁয়া হয় না —
-  /// এটা একটা আলাদা, স্বাধীন এন্ট্রি হিসেবেই থেকে যাবে।
-  Future<void> updateSale(
+  /// প্রথমবারের মতোই দাম ও লাভ স্ন্যাপশট নেওয়া হয়, আর কাস্টমারের খাতায় এই
+  /// বিক্রয়ের বাকিটাও মিলিয়ে দেওয়া হয়। false = পুরোনো বিক্রয়ের বাকি খাতায় খুঁজে
+  /// পাওয়া যায়নি (হাতে বদলানো হয়ে থাকতে পারে), নিজে মিলিয়ে নিতে হবে।
+  Future<bool> updateSale(
     Sale s, {
     Product? product,
     required String productName,
@@ -139,19 +138,142 @@ extension StoreSales on Store {
       where: 'id = ?',
       whereArgs: [s.id],
     );
+    final ok = await _syncSaleDue(
+      old: s,
+      saleUid: s.uid,
+      customerId: customerId,
+      customerUid: customerUid,
+      due: unitSell * qty - discount - receivedAmount,
+      date: date,
+      note: _dueNote(note, name),
+    );
     onLocalChange?.call();
     unawaited(scheduleDaily());
+    return ok;
   }
 
-  Future<void> deleteSale(Sale s) async {
+  /// বিক্রয় মোছা, সাথে কাস্টমারের খাতা থেকে এর বাকিও। false-এর মানে [updateSale]।
+  Future<bool> deleteSale(Sale s) async {
     await _db.update(
       'sales',
       _touch({'deleted': 1}),
       where: 'id = ?',
       whereArgs: [s.id],
     );
+    final ok = await _syncSaleDue(old: s, saleUid: s.uid, date: s.date);
     onLocalChange?.call();
     unawaited(scheduleDaily());
+    return ok;
+  }
+
+  static const _minDue = 0.009;
+
+  static String _dueNote(String note, String name) =>
+      note.trim().isEmpty ? 'আয়: $name' : note.trim();
+
+  /// [s] বিক্রয়ের বাকি এন্ট্রি। নতুনগুলোর uid-তেই বিক্রয়ের uid থাকে
+  /// (`<sale>-due-<customer>`, তাই সিঙ্কে অন্য ফোনেও মেলে); আগেরগুলো
+  /// কাস্টমার, সময় আর টাকা হুবহু মিলিয়ে খোঁজা হয়।
+  Future<Map<String, Object?>?> _saleDueRow(Sale s) async {
+    final linked = await _db.query(
+      'entries',
+      where: "customer_id = ? AND uid LIKE ? || '-due-%'",
+      whereArgs: [s.customerId, s.uid],
+      orderBy: 'deleted',
+      limit: 1,
+    );
+    if (linked.isNotEmpty) return linked.first;
+    final old = await _db.query(
+      'entries',
+      where:
+          "customer_id = ? AND type = 'baki' AND deleted = 0 AND date = ? "
+          "AND ABS(amount - ?) < 0.01 AND uid NOT LIKE '%-due-%'",
+      whereArgs: [s.customerId, s.date.millisecondsSinceEpoch, s.due],
+      limit: 1,
+    );
+    return old.firstOrNull;
+  }
+
+  /// কাস্টমারের খাতায় বিক্রয়ের বাকি ঠিক রাখা: নতুন হলে লেখে, বদলালে বদলায়,
+  /// শোধ/মোছা/কাস্টমার বদল হলে সরায়। [due] ০ = কোনো বাকি থাকার কথা না।
+  /// যা বদলায়নি তাতে হাত দেয় না — খাতায় হাতে করা সংশোধন যেন থেকে যায়।
+  Future<bool> _syncSaleDue({
+    Sale? old,
+    required String saleUid,
+    int? customerId,
+    String customerUid = '',
+    double due = 0,
+    required DateTime date,
+    String note = '',
+  }) async {
+    final hadDue = old != null && old.customerId != null && old.due > _minDue;
+    final wantsDue = customerId != null && due > _minDue;
+    if (!hadDue && !wantsDue) return true;
+
+    final row = hadDue ? await _saleDueRow(old) : null;
+    final dueChanged = hadDue && (old.due - due).abs() > _minDue;
+    final sameCustomer = hadDue && old.customerId == customerId;
+    final touched = <int>{};
+
+    Future<void> edit(Object? id, Map<String, Object?> values) =>
+        _db.update('entries', _touch(values), where: 'id = ?', whereArgs: [id]);
+
+    if (hadDue && wantsDue && sameCustomer) {
+      final oldNote = _dueNote(old.note, old.productName);
+      final values = {
+        if (dueChanged) ...{'amount': due, 'deleted': 0},
+        if (old.date != date) 'date': date.millisecondsSinceEpoch,
+        if (oldNote != note) 'note': note,
+      };
+      if (row != null && values.isNotEmpty) {
+        await edit(row['id'], values);
+        touched.add(customerId);
+      }
+      for (final id in touched) {
+        await _afterChange(id);
+      }
+      return row != null || !dueChanged;
+    }
+
+    if (row != null && row['deleted'] == 0) {
+      await edit(row['id'], {'deleted': 1});
+      touched.add(old!.customerId!);
+    }
+    if (wantsDue) {
+      final uid = '$saleUid-due-$customerUid';
+      final values = {
+        'amount': due,
+        'date': date.millisecondsSinceEpoch,
+        'note': note,
+        'deleted': 0,
+      };
+      // এই কাস্টমারের কাছে আগে একবার থেকে থাকলে সেটাই ফিরিয়ে আনা হয়।
+      final again = await _db.query(
+        'entries',
+        columns: ['id'],
+        where: 'uid = ?',
+        whereArgs: [uid],
+      );
+      if (again.isNotEmpty) {
+        await edit(again.first['id'], values);
+      } else {
+        await _db.insert(
+          'entries',
+          _touch({
+            ...values,
+            'uid': uid,
+            'customer_id': customerId,
+            'customer_uid': customerUid,
+            'type': EntryType.baki.name,
+          }),
+        );
+      }
+      touched.add(customerId);
+    }
+    for (final id in touched) {
+      await _afterChange(id);
+    }
+    return !hadDue || row != null;
   }
 
   /// [from]-[to] এর মধ্যে মোট বিক্রয়, লাভ, আর ক্রয়ে ব্যয়।
@@ -210,8 +332,10 @@ extension StoreSales on Store {
   }
 
   /// প্রোডাক্ট-ভিত্তিক বিক্রয়/লাভ ব্রেকডাউন, [from]-[to] এর মধ্যে।
-  Future<List<({String name, double sales, double profit})>>
-  productBreakdown(DateTime from, DateTime to) async {
+  Future<List<({String name, double sales, double profit})>> productBreakdown(
+    DateTime from,
+    DateTime to,
+  ) async {
     final rows = await _db.rawQuery(
       '''
       SELECT product_name,

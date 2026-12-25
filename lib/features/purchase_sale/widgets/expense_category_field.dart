@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ক্যাটেগরির ঘর — সার্চ ফিল্ডের মতো, সরাসরি হাতে লেখা যায় অথবা ডান পাশের
 /// সার্চ বাটনে চেপে তালিকা থেকে বাছাই/নতুন যোগ করা যায়।
@@ -7,10 +7,14 @@ class ExpenseCategoryField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.recent,
+    this.income = false,
   });
 
   final TextEditingController controller;
+
+  /// আগে ব্যবহার করা + ব্যবহারকারীর ধরন অনুযায়ী তৈরি ক্যাটেগরি।
   final List<String> recent;
+  final bool income;
 
   Future<void> _search(BuildContext context) async {
     final c = await pickExpenseCategory(context, recent: recent);
@@ -23,7 +27,11 @@ class ExpenseCategoryField extends StatelessWidget {
       controller: controller,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
-        hintText: 'ক্যাটেগরি (যেমন: দোকান ভাড়া, বাজার ব্যয়)',
+        hintText: recent.length >= 2
+            ? 'ক্যাটেগরি (যেমন: ${recent[0]}, ${recent[1]})'
+            : income
+            ? 'ক্যাটেগরি (যেমন: বেতন)'
+            : 'ক্যাটেগরি (যেমন: বাজার)',
         prefixIcon: const Icon(Icons.sell_outlined),
         suffixIcon: IconButton(
           tooltip: 'ক্যাটেগরি খুঁজুন',
@@ -53,8 +61,7 @@ class _ExpenseCategoryPicker extends StatefulWidget {
   final List<String> recent;
 
   @override
-  State<_ExpenseCategoryPicker> createState() =>
-      _ExpenseCategoryPickerState();
+  State<_ExpenseCategoryPicker> createState() => _ExpenseCategoryPickerState();
 }
 
 class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {

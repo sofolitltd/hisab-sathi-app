@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show DateUtils;
+import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
@@ -11,12 +12,14 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/notifications/notifier.dart';
 import 'package:hisab_sathi/core/photo/photo.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 
 part 'schema.dart';
 part 'store_customers.dart';
 part 'store_entries.dart';
 part 'store_expenses.dart';
+part 'store_guest.dart';
 part 'store_logs.dart';
 part 'store_products.dart';
 part 'store_purchases.dart';
@@ -68,47 +71,154 @@ class Store extends ChangeNotifier {
   /// ইতিহাস বদলালে বাড়ে — খোলা পাতাগুলো আবার পড়ে নেয়।
   final logsChanged = ValueNotifier(0);
 
-  Future<void> init() async {
+  // প্রতিটা অ্যাকাউন্টের আলাদা ডাটাবেস ফাইল — নইলে এক ফোনে অন্য অ্যাকাউন্টে
+  // লগইন করলে আগের জনের খাতা দেখাত (আর সিঙ্কে তার সার্ভারেও চলে যেত)।
+  // পুরোনো `hisab_sathi.db` ফাইলটা যার, তার নাম্বার এখানে থাকে; বাকিদের
+  // `hisab_sathi_<phone>.db`, আর লগআউট অবস্থায় `hisab_sathi_guest.db`।
+  static const _kLegacyOwner = 'db_legacy_owner';
+  static const _kGuestDeclined = 'db_guest_declined';
+  static const _kLayout = 'db_per_account';
+  static const _legacyFile = 'hisab_sathi.db';
+
+  late SharedPreferences _prefs;
+  String? _openFile;
+
+  /// লগআউট অবস্থায় লেখা কয়টা হিসাব এই অ্যাকাউন্টে আনার অপেক্ষায় — ০-এর বেশি
+  /// হলে [Shell] জিজ্ঞেস করে আনবে কি না।
+  final guestRecords = ValueNotifier(0);
+
+  /// যে অ্যাকাউন্টের ডাটাবেস এখন খোলা (null = লগআউট/অতিথি)।
+  String? owner;
+
+  /// [phone] = এখন লগইন করা অ্যাকাউন্ট (না থাকলে null)। [previousPhone] —
+  /// আপডেটের আগে এই ফোনে যে নাম্বার ব্যবহার হয়েছিল, পুরোনো ফাইল তারই।
+  Future<void> init({String? phone, String? previousPhone}) async {
     if (kIsWeb) databaseFactory = databaseFactoryFfiWeb;
-    _db = await openDatabase(
-      kIsWeb
-          ? 'hisab_sathi.db'
-          : p.join(await getDatabasesPath(), 'hisab_sathi.db'),
-      version: 14,
-      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-      onUpgrade: (db, oldVersion, _) async {
-        if (oldVersion < 2) {
-          await db.execute(
-            "ALTER TABLE customers ADD COLUMN photo TEXT NOT NULL DEFAULT ''",
-          );
-        }
-        if (oldVersion < 3) await _addSyncColumns(db);
-        if (oldVersion < 4) {
-          await db.execute(
-            "ALTER TABLE customers ADD COLUMN ledger TEXT NOT NULL DEFAULT 'pabo'",
-          );
-        }
-        if (oldVersion < 5) {
-          await db.execute(
-            "ALTER TABLE customers ADD COLUMN extra_phones TEXT NOT NULL DEFAULT ''",
-          );
-        }
-        if (oldVersion < 6) await _createContactLogs(db);
-        if (oldVersion < 7) {
-          await db.execute(
-            "ALTER TABLE customers ADD COLUMN plan TEXT NOT NULL DEFAULT ''",
-          );
-        }
-        if (oldVersion < 8) await _unifyBalanceDirection(db);
-        if (oldVersion < 9) await _createPurchaseSaleTables(db);
-        if (oldVersion < 10) await _allowSaleWithoutProduct(db);
-        if (oldVersion < 11) await _addSalesProfitColumn(db);
-        if (oldVersion < 12) await _addProductsUnitColumn(db);
-        if (oldVersion < 13) await _addSalesDiscountColumn(db);
-        if (oldVersion < 14) await _createExpensesTable(db);
-      },
-      onCreate: (db, _) async {
-        await db.execute('''
+    _prefs = await SharedPreferences.getInstance();
+    if (!(_prefs.getBool(_kLayout) ?? false)) {
+      final prev = phone ?? previousPhone;
+      if (prev != null) await _prefs.setString(_kLegacyOwner, prev);
+      await _prefs.setBool(_kLayout, true);
+    }
+    await _openFor(phone);
+    await _countGuestRecords();
+  }
+
+  static const _guestFile = 'hisab_sathi_guest.db';
+
+  String _fileFor(String? phone) {
+    final legacyOwner = _prefs.getString(_kLegacyOwner);
+    if (phone == null) return legacyOwner == null ? _legacyFile : _guestFile;
+    // কেউ দাবি না করা পুরোনো ফাইল (লগইন ছাড়া লেখা খাতা) প্রথম লগইনকারীর।
+    if (legacyOwner == null || legacyOwner == phone) return _legacyFile;
+    return 'hisab_sathi_$phone.db';
+  }
+
+  Future<void> _lock = Future.value();
+
+  /// একটার পর একটা চালায় — অ্যাকাউন্ট বদল আর সিঙ্কের লেখা যেন একসাথে না হয়।
+  Future<T> _exclusive<T>(Future<T> Function() body) {
+    final result = _lock.then((_) => body());
+    _lock = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// প্রতিবার অ্যাকাউন্ট (ডাটাবেস) বদলালে বাড়ে।
+  int get session => _session;
+  int _session = 0;
+
+  /// [session]-এর অ্যাকাউন্ট এখনো খোলা থাকলেই [body] চালায়, আর শেষ না হওয়া
+  /// পর্যন্ত অ্যাকাউন্ট বদলাতে দেয় না। বদলে গিয়ে থাকলে [AccountSwitched] —
+  /// নইলে এক অ্যাকাউন্টের চলমান সিঙ্ক অন্যের খাতায় লিখে ফেলত।
+  Future<T> forSession<T>(int session, Future<T> Function() body) =>
+      _exclusive(() {
+        if (session != _session) throw AccountSwitched();
+        return body();
+      });
+
+  /// লগইন/লগআউটে ওই অ্যাকাউন্টের ডাটাবেসে বদলায়। একই হলে কিছু করে না।
+  Future<void> switchTo(String? phone) => _exclusive(() async {
+    if (phone == null) await _prefs.remove(_kGuestDeclined);
+    if (_fileFor(phone) == _openFile) {
+      if (owner != phone) _session++;
+      await _claim(phone);
+      owner = phone;
+      UserTypeService.instance.switchTo(phone);
+      return;
+    }
+    // আগের অ্যাকাউন্টের কাস্টমার রিমাইন্ডার যেন নতুনজনের ফোনে না আসে।
+    for (final c in all) {
+      await Notifier.cancel(c.id);
+    }
+    final old = _db;
+    await _openFor(phone);
+    UserTypeService.instance.switchTo(phone);
+    await old.close();
+    await rescheduleAll();
+    logsChanged.value++;
+    await _countGuestRecords();
+  });
+
+  Future<void> _claim(String? phone) async {
+    if (phone != null && _prefs.getString(_kLegacyOwner) == null) {
+      await _prefs.setString(_kLegacyOwner, phone);
+    }
+  }
+
+  Future<String> _path(String file) async =>
+      kIsWeb ? file : p.join(await getDatabasesPath(), file);
+
+  Future<void> _openFor(String? phone) async {
+    final file = _fileFor(phone);
+    final db = await _openFileDb(file);
+    await _claim(phone);
+    _db = db;
+    _openFile = file;
+    owner = phone;
+    _session++;
+    await refresh();
+    await refreshProducts();
+  }
+
+  Future<Database> _openFileDb(String file) async => openDatabase(
+    await _path(file),
+    version: 16,
+    onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+    onUpgrade: (db, oldVersion, _) async {
+      if (oldVersion < 2) {
+        await db.execute(
+          "ALTER TABLE customers ADD COLUMN photo TEXT NOT NULL DEFAULT ''",
+        );
+      }
+      if (oldVersion < 3) await _addSyncColumns(db);
+      if (oldVersion < 4) {
+        await db.execute(
+          "ALTER TABLE customers ADD COLUMN ledger TEXT NOT NULL DEFAULT 'pabo'",
+        );
+      }
+      if (oldVersion < 5) {
+        await db.execute(
+          "ALTER TABLE customers ADD COLUMN extra_phones TEXT NOT NULL DEFAULT ''",
+        );
+      }
+      if (oldVersion < 6) await _createContactLogs(db);
+      if (oldVersion < 7) {
+        await db.execute(
+          "ALTER TABLE customers ADD COLUMN plan TEXT NOT NULL DEFAULT ''",
+        );
+      }
+      if (oldVersion < 8) await _unifyBalanceDirection(db);
+      if (oldVersion < 9) await _createPurchaseSaleTables(db);
+      if (oldVersion < 10) await _allowSaleWithoutProduct(db);
+      if (oldVersion < 11) await _addSalesProfitColumn(db);
+      if (oldVersion < 12) await _addProductsUnitColumn(db);
+      if (oldVersion < 13) await _addSalesDiscountColumn(db);
+      if (oldVersion < 14) await _createExpensesTable(db);
+      if (oldVersion < 15) await _addExpensesKindColumn(db);
+      if (oldVersion < 16) await _addPhotoPendingColumn(db);
+    },
+    onCreate: (db, _) async {
+      await db.execute('''
           CREATE TABLE customers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             uid TEXT NOT NULL UNIQUE,
@@ -126,7 +236,7 @@ class Store extends ChangeNotifier {
             deleted INTEGER NOT NULL DEFAULT 0,
             dirty INTEGER NOT NULL DEFAULT 1
           )''');
-        await db.execute('''
+      await db.execute('''
           CREATE TABLE entries (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             uid TEXT NOT NULL UNIQUE,
@@ -140,18 +250,17 @@ class Store extends ChangeNotifier {
             deleted INTEGER NOT NULL DEFAULT 0,
             dirty INTEGER NOT NULL DEFAULT 1
           )''');
-        await db.execute(
-          'CREATE INDEX idx_entries_customer ON entries(customer_id)',
-        );
-        await _createContactLogs(db);
-        await _createPurchaseSaleTables(db);
-        await _addSalesDiscountColumn(db);
-        await _createExpensesTable(db);
-      },
-    );
-    await refresh();
-    await refreshProducts();
-  }
+      await db.execute(
+        'CREATE INDEX idx_entries_customer ON entries(customer_id)',
+      );
+      await _createContactLogs(db);
+      await _createPurchaseSaleTables(db);
+      await _addSalesDiscountColumn(db);
+      await _createExpensesTable(db);
+      await _addExpensesKindColumn(db);
+      await _addPhotoPendingColumn(db);
+    },
+  );
 
   Future<void> refresh() async {
     final rows = await _db.rawQuery('''
@@ -181,6 +290,9 @@ class Store extends ChangeNotifier {
     return null;
   }
 }
+
+/// কাজ শেষ হওয়ার আগেই অন্য অ্যাকাউন্টে বদলে গেছে ([Store.forSession])।
+class AccountSwitched implements Exception {}
 
 int _now() => DateTime.now().millisecondsSinceEpoch;
 

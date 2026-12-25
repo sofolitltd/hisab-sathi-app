@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const appFont = 'AnekBangla';
 
@@ -11,7 +11,9 @@ const jomaColor = Color(0xFF059669); // জমা = সবুজ
 // (টাকা যাচ্ছে), রিপোর্ট/প্রোডাক্ট = নিউট্রাল ব্র্যান্ড রঙ।
 const saleColor = jomaColor;
 const purchaseColor = bakiColor;
-const reportColor = Color(0xFF7C3AED); // বেগুনি — পাওনা/দেনার রঙের সাথে না মিশতে
+const reportColor = Color(
+  0xFF7C3AED,
+); // বেগুনি — পাওনা/দেনার রঙের সাথে না মিশতে
 const expenseColor = Color(0xFFEA580C); // কমলা — সাধারণ (ক্যাটেগরি) ব্যয়
 
 /// অ্যাপ-জোড়া একটাই থিম — আগে পাওনা/দেনা মোড অনুযায়ী রঙ বদলাতো, এখন

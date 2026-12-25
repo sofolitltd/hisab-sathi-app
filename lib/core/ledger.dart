@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// প্রতি ব্যক্তির জন্য একটাই সার্বজনীন signed ব্যালেন্স (`baki` বাড়ায়, `joma`
 /// কমায়) — `Ledger` শুধু সেই sign-এর লাইভ প্রতিফলন, কোথাও স্টোর হয় না

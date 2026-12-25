@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/ledger.dart';
@@ -29,7 +29,9 @@ class _SaleDetailSheet extends StatefulWidget {
 }
 
 class _SaleDetailSheetState extends State<_SaleDetailSheet> {
-  late final _quantity = TextEditingController(text: _fmt(widget.sale.quantity));
+  late final _quantity = TextEditingController(
+    text: _fmt(widget.sale.quantity),
+  );
   late final _received = TextEditingController(
     text: _fmt(widget.sale.receivedAmount),
   );
@@ -162,7 +164,7 @@ class _SaleDetailSheetState extends State<_SaleDetailSheet> {
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     final customerId = await _resolveCustomerId();
-    await Store.instance.updateSale(
+    final matchedLedger = await Store.instance.updateSale(
       widget.sale,
       product: _matched,
       productName: _typedName,
@@ -177,15 +179,28 @@ class _SaleDetailSheetState extends State<_SaleDetailSheet> {
     if (!mounted) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('আয় আপডেট হয়েছে')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(matchedLedger ? 'আয় আপডেট হয়েছে' : _checkLedger),
+        ),
+      );
     Navigator.pop(context);
   }
 
+  static const _checkLedger =
+      'এই বিক্রয়ের বাকি কাস্টমারের খাতায় মেলেনি। খাতাটা নিজে দেখে ঠিক করুন';
+
   Future<void> _delete() async {
+    final sale = widget.sale;
+    final due = _customer != null && sale.customerId != null ? sale.due : 0.0;
+    final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('এই আয় মুছবেন?'),
+        content: due > 0.009
+            ? Text('কাস্টমারের খাতা থেকে এর ${taka(due)} বাকিও মুছে যাবে।')
+            : null,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -199,7 +214,12 @@ class _SaleDetailSheetState extends State<_SaleDetailSheet> {
       ),
     );
     if (ok != true || !mounted) return;
-    await Store.instance.deleteSale(widget.sale);
+    final matchedLedger = await Store.instance.deleteSale(sale);
+    if (!matchedLedger) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text(_checkLedger)));
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -209,8 +229,9 @@ class _SaleDetailSheetState extends State<_SaleDetailSheet> {
     final profit = matched == null
         ? null
         : _receivedValue - matched.buyPrice * _quantityValue;
-    final profitPct =
-        profit != null && _receivedValue > 0 ? profit / _receivedValue * 100 : 0;
+    final profitPct = profit != null && _receivedValue > 0
+        ? profit / _receivedValue * 100
+        : 0;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

@@ -13,7 +13,8 @@ plugins {
 
 android {
     namespace = "com.sofolit.hisab_sathi"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 আর androidx.core 1.19 অন্তত API 37 চায়।
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
@@ -11,7 +11,10 @@ import 'package:hisab_sathi/features/stats/widgets/period_range.dart';
 /// ব্যয়ের পুরো লিস্ট — উপরে সময়ভিত্তিক ফিল্টার (আজ/৭ দিন/মাস/বছর/সব সময়)।
 /// এডিট/মোছার জন্য যেকোনো আইটেমে ট্যাপ করা যায়।
 class ExpenseHistoryScreen extends StatefulWidget {
-  const ExpenseHistoryScreen({super.key});
+  const ExpenseHistoryScreen({super.key, this.income = false});
+
+  /// true = সাধারণ আয়ের লিস্ট।
+  final bool income;
 
   @override
   State<ExpenseHistoryScreen> createState() => _ExpenseHistoryScreenState();
@@ -33,8 +36,12 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen>
     final (from, to) = range();
     () async {
       final store = Store.instance;
-      final list = await store.expensesBetween(from, to);
-      final total = await store.expenseTotalBetween(from, to);
+      final list = await store.expensesBetween(from, to, income: widget.income);
+      final total = await store.expenseTotalBetween(
+        from,
+        to,
+        income: widget.income,
+      );
       if (!mounted) return;
       setState(() {
         _list = list;
@@ -47,8 +54,10 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen>
   Widget build(BuildContext context) {
     final list = _list;
     final total = _total;
+    final word = widget.income ? 'আয়' : 'ব্যয়';
+    final color = widget.income ? saleColor : expenseColor;
     return Scaffold(
-      appBar: AppBar(title: const Text('ব্যয়ের বিস্তারিত')),
+      appBar: AppBar(title: Text('$wordের বিস্তারিত')),
       body: RefreshIndicator(
         onRefresh: () async => onLoad(),
         child: ListView(
@@ -62,16 +71,12 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen>
                 child: Center(child: CircularProgressIndicator()),
               )
             else ...[
-              TotalCard(
-                label: 'মোট ব্যয়',
-                value: taka(total),
-                color: expenseColor,
-              ),
+              TotalCard(label: 'মোট $word', value: taka(total), color: color),
               const SizedBox(height: 16),
               if (list.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: Text('এই সময়ে কোনো ব্যয় যুক্ত হয়নি')),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: Text('এই সময়ে কোনো $word যুক্ত হয়নি')),
                 )
               else
                 for (final e in list)
@@ -82,11 +87,8 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen>
                       margin: EdgeInsets.zero,
                       child: ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: expenseColor.withValues(alpha: .12),
-                          child: const Icon(
-                            Icons.sell_outlined,
-                            color: expenseColor,
-                          ),
+                          backgroundColor: color.withValues(alpha: .12),
+                          child: Icon(Icons.sell_outlined, color: color),
                         ),
                         title: Text(
                           e.category,

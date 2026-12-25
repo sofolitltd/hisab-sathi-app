@@ -35,7 +35,7 @@ abstract final class DailyNotifier {
     required double pabo,
     required double debo,
   }) async {
-    if (kIsWeb) return;
+    if (Notifier.disabled) return;
     final now = DateTime.now();
     final t = recapTime.value;
     final afterMidnight = t.hour < 5;
@@ -114,7 +114,7 @@ abstract final class DailyNotifier {
     List<Customer> customers, {
     Map<DateTime, DayTotals> days = const {},
   }) async {
-    if (kIsWeb) return;
+    if (Notifier.disabled) return;
     final now = DateTime.now();
     for (var i = 0; i < 8; i++) {
       await Notifier.cancel(_summaryBaseId + i);
@@ -199,7 +199,7 @@ abstract final class DailyNotifier {
   static Future<void> scheduleTradeSummaries({
     required Map<DateTime, TradeTotals> days,
   }) async {
-    if (kIsWeb) return;
+    if (Notifier.disabled) return;
     final now = DateTime.now();
     final t = recapTime.value;
     final afterMidnight = t.hour < 5;
@@ -219,17 +219,26 @@ abstract final class DailyNotifier {
       final trade = days[day] ?? const TradeTotals();
       if (trade.isEmpty) continue;
       final when = afterMidnight ? '${fmtShortDate(day)}-এর' : 'আজকের';
-      final lines = <String>[
-        'বিক্রয় ${taka(trade.sales)}',
-        if (trade.purchaseCost >= 0.01) 'ক্রয় ${taka(trade.purchaseCost)}',
-        if (trade.expense >= 0.01) 'ব্যয় ${taka(trade.expense)}',
-        'লাভ ${taka(trade.profit - trade.expense)}',
-      ];
+      final shop = UserTypeService.instance.isShop;
+      final lines = shop
+          ? <String>[
+              'বিক্রয় ${taka(trade.sales)}',
+              if (trade.income >= 0.01) 'অন্যান্য আয় ${taka(trade.income)}',
+              if (trade.purchaseCost >= 0.01)
+                'ক্রয় ${taka(trade.purchaseCost)}',
+              if (trade.expense >= 0.01) 'ব্যয় ${taka(trade.expense)}',
+              'লাভ ${taka(trade.net)}',
+            ]
+          : <String>[
+              'আয় ${taka(trade.income)}',
+              'ব্যয় ${taka(trade.expense)}',
+              '${trade.net < 0 ? 'ঘাটতি' : 'হাতে থাকল'} ${taka(trade.net.abs())}',
+            ];
 
       await Notifier._plugin.zonedSchedule(
         id: _tradeBaseId + i,
         scheduledDate: tz.TZDateTime.from(at, tz.local),
-        title: '$when ব্যবসার সারাংশ',
+        title: shop ? '$when ব্যবসার সারাংশ' : '$when আয়-ব্যয়',
         body: lines.join(' • '),
         payload: 'report:${day.millisecondsSinceEpoch}',
         notificationDetails: NotificationDetails(
@@ -249,20 +258,26 @@ abstract final class DailyNotifier {
   }
 }
 
-/// একদিনের বিক্রয়-ক্রয়-ব্যয়ের সারাংশ।
+/// একদিনের বিক্রয়-ক্রয়-ব্যয়ের সারাংশ। [income] = বিক্রয়ের বাইরের সাধারণ আয়।
 class TradeTotals {
   const TradeTotals({
     this.sales = 0,
     this.profit = 0,
     this.purchaseCost = 0,
     this.expense = 0,
+    this.income = 0,
   });
   final double sales;
   final double profit;
   final double purchaseCost;
   final double expense;
+  final double income;
 
-  bool get isEmpty => sales == 0 && purchaseCost == 0 && expense == 0;
+  /// বিক্রয়ের লাভ + সাধারণ আয় − ব্যয়।
+  double get net => profit + income - expense;
+
+  bool get isEmpty =>
+      sales == 0 && purchaseCost == 0 && expense == 0 && income == 0;
 }
 
 /// একদিনের লেনদেন — খাতা ও ধরন অনুযায়ী (মোট টাকা, কতটা এন্ট্রি)।

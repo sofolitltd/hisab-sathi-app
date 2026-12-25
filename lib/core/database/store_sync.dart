@@ -53,6 +53,43 @@ extension StoreSync on Store {
     await b.commit(noResult: true);
   }
 
+  /// যেসব কাস্টমারের ছবি এখনো নামানো বাকি (সর্বোচ্চ [limit])।
+  Future<List<String>> pendingPhotos(int limit) async {
+    final rows = await _db.query(
+      'customers',
+      columns: ['uid'],
+      where: "photo_pending != '' AND deleted = 0",
+      orderBy: 'id',
+      limit: limit,
+    );
+    return [for (final r in rows) r['uid'] as String];
+  }
+
+  /// নামানো ছবি বসানো। [done]-এর যেগুলোর ছবি সার্ভারে নেই সেগুলোর অপেক্ষা শেষ।
+  /// মাঝখানে ব্যবহারকারী নিজে ছবি বদলে থাকলে তারটাই থাকে।
+  Future<void> applyPhotos(List<String> done, Map<String, String> data) async {
+    for (final uid in done) {
+      final row = (await _db.query(
+        'customers',
+        columns: ['photo'],
+        where: "uid = ? AND photo_pending != ''",
+        whereArgs: [uid],
+      )).firstOrNull;
+      if (row == null) continue;
+      final old = (row['photo'] as String?) ?? '';
+      final path = data[uid] == null ? '' : await photoFromData(data[uid]!);
+      final n = await _db.update(
+        'customers',
+        {if (path.isNotEmpty) 'photo': path, 'photo_pending': ''},
+        where: "uid = ? AND photo_pending != ''",
+        whereArgs: [uid],
+      );
+      if (path.isEmpty) continue;
+      await deletePhoto(n == 0 ? path : old);
+    }
+    await refresh();
+  }
+
   /// নতুন অ্যাকাউন্টে ঢুকলে এই ফোনের সব ডাটা আবার পাঠানোর জন্য।
   Future<void> markAllDirty() async {
     await _db.update('customers', {'dirty': 1});
@@ -88,8 +125,26 @@ extension StoreSync on Store {
     final removed = <int>{};
     // ছবি ফাইলে লিখতে হয় বলে ট্রানজ্যাকশনের আগেই করে রাখা।
     final photos = <Map<String, dynamic>, String>{};
+    final pendingPhotos = <Map<String, dynamic>, String>{};
     for (final m in customers.cast<Map<String, dynamic>>()) {
-      photos[m] = await photoFromData((m['photo'] as String?) ?? '');
+      final hash = m['photo_hash'] as String?;
+      if (hash == null) {
+        // পুরোনো সার্ভার: ছবি সাথেই আসে।
+        photos[m] = await photoFromData((m['photo'] as String?) ?? '');
+        continue;
+      }
+      if (hash.isEmpty) continue;
+      // ছবি আলাদা নামে। এখানে আগে থেকে একই ছবি থাকলে আর নামানো লাগে না, নইলে
+      // নতুনটা আসা পর্যন্ত আগেরটাই দেখায়।
+      final local = (await _db.query(
+        'customers',
+        columns: ['photo'],
+        where: 'uid = ?',
+        whereArgs: [m['uid']],
+      )).firstOrNull;
+      final old = (local?['photo'] as String?) ?? '';
+      photos[m] = old;
+      if (await photoHash(old) != hash) pendingPhotos[m] = hash;
     }
     final stale = <String>[];
     await _db.transaction((txn) async {
@@ -120,6 +175,7 @@ extension StoreSync on Store {
           'deleted': m['deleted'] == true ? 1 : 0,
           'dirty': 0,
           'photo': photos[m] ?? '',
+          'photo_pending': pendingPhotos[m] ?? '',
         };
         int id;
         if (local == null) {
@@ -349,6 +405,7 @@ extension StoreSync on Store {
           whereArgs: [m['uid']],
         )).firstOrNull;
         final values = {
+          'kind': m['kind'] == 'income' ? 'income' : 'expense',
           'category': m['category'],
           'amount': m['amount'],
           'date': m['date'],

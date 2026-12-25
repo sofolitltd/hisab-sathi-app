@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
@@ -11,9 +11,11 @@ import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
 
 /// ব্যয় ট্যাব — ক্যাটেগরি-ভিত্তিক সাধারণ ব্যয় (দোকান ভাড়া, খাবার-দাবার,
 /// বাজার ব্যয় ইত্যাদি) হাতে যুক্ত করা, আজ/এই মাস/সর্বমোট দেখা, বিস্তারিত
-/// লিস্টে এডিট করা।
+/// লিস্টে এডিট করা। [income] = true হলে একই পাতা সাধারণ আয়ের জন্য (দোকান
+/// নয় এমন ব্যবহারকারীর আয় ট্যাব — বেতন, হাত খরচ ইত্যাদি)।
 class PurchaseScreen extends StatefulWidget {
-  const PurchaseScreen({super.key});
+  const PurchaseScreen({super.key, this.income = false});
+  final bool income;
 
   @override
   State<PurchaseScreen> createState() => _PurchaseScreenState();
@@ -44,6 +46,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     super.dispose();
   }
 
+  bool get _income => widget.income;
+  String get _word => _income ? 'আয়' : 'ব্যয়';
+  Color get _color => _income ? saleColor : expenseColor;
+
   Future<void> _loadExpenseSummary() async {
     final store = Store.instance;
     final now = DateTime.now();
@@ -51,10 +57,18 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
     final startOfMonth = DateTime(now.year, now.month, 1);
 
-    final today = await store.expenseTotalBetween(startOfDay, endOfDay);
-    final thisMonth = await store.expenseTotalBetween(startOfMonth, endOfDay);
-    final allTime = await store.expenseTotalAll();
-    final categories = await store.expenseCategories();
+    final today = await store.expenseTotalBetween(
+      startOfDay,
+      endOfDay,
+      income: _income,
+    );
+    final thisMonth = await store.expenseTotalBetween(
+      startOfMonth,
+      endOfDay,
+      income: _income,
+    );
+    final allTime = await store.expenseTotalAll(income: _income);
+    final categories = await store.expenseCategories(income: _income);
     if (!mounted) return;
     setState(() {
       _expenseToday = today;
@@ -70,7 +84,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       initialDate: _expenseDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      helpText: 'ব্যয়ের তারিখ',
+      helpText: '$_wordের তারিখ',
     );
     if (d == null) return;
     setState(
@@ -91,6 +105,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     setState(() => _expenseSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     await Store.instance.addExpense(
+      income: _income,
       category: category,
       amount: amount,
       date: _expenseDate,
@@ -106,7 +121,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     });
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('ব্যয় সেভ হয়েছে')));
+      ..showSnackBar(SnackBar(content: Text('$_word সেভ হয়েছে')));
     await _loadExpenseSummary();
   }
 
@@ -114,7 +129,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ব্যয়'),
+        title: Text(_word),
         actions: [
           IconButton(
             tooltip: 'স্ট্যাটিস্টিক্স',
@@ -122,7 +137,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const IncomeExpenseReportScreen(initialTab: 1),
+                builder: (_) =>
+                    IncomeExpenseReportScreen(initialTab: _income ? 0 : 1),
               ),
             ),
           ),
@@ -140,6 +156,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                   ExpenseCategoryField(
                     controller: _expenseCategory,
                     recent: _expenseCategories,
+                    income: _income,
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -147,10 +164,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: expenseColor,
+                      color: _color,
                     ),
                     decoration: const InputDecoration(
                       hintText: 'টাকার অঙ্ক',
@@ -172,12 +189,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                   ),
                   const SizedBox(height: 8),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: expenseColor,
-                    ),
+                    style: FilledButton.styleFrom(backgroundColor: _color),
                     onPressed: _expenseSaving ? null : _saveExpense,
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text('ব্যয় সেভ করুন'),
+                    label: Text('$_word সেভ করুন'),
                   ),
                 ],
               ),
@@ -201,7 +216,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                 child: TotalCard(
                   label: 'সর্বমোট',
                   value: taka(_expenseAllTime),
-                  color: expenseColor,
+                  color: _color,
                 ),
               ),
             ],
@@ -214,7 +229,9 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             onPressed: () async {
               await Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const ExpenseHistoryScreen()),
+                MaterialPageRoute(
+                  builder: (_) => ExpenseHistoryScreen(income: _income),
+                ),
               );
               await _loadExpenseSummary();
             },

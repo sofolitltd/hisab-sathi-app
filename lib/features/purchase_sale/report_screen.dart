@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/pill_tabs.dart';
 import 'package:hisab_sathi/features/purchase_sale/expense_detail_sheet.dart';
@@ -56,7 +57,14 @@ class _IncomeExpenseReportScreenState extends State<IncomeExpenseReportScreen>
           Expanded(
             child: TabBarView(
               controller: _tab,
-              children: const [_IncomeTab(), _ExpenseTab()],
+              // দোকান হলে আয় = বিক্রয়ের লাভ; নইলে ক্যাটেগরি-ভিত্তিক সাধারণ আয়।
+              children: [
+                if (UserTypeService.instance.isShop)
+                  const _IncomeTab()
+                else
+                  const _ExpenseTab(income: true),
+                const _ExpenseTab(),
+              ],
             ),
           ),
         ],
@@ -167,7 +175,8 @@ class _IncomeTabState extends State<_IncomeTab> with PeriodRange {
 }
 
 class _ExpenseTab extends StatefulWidget {
-  const _ExpenseTab();
+  const _ExpenseTab({this.income = false});
+  final bool income;
 
   @override
   State<_ExpenseTab> createState() => _ExpenseTabState();
@@ -189,8 +198,9 @@ class _ExpenseTabState extends State<_ExpenseTab> with PeriodRange {
   void onLoad() {
     final (from, to) = range();
     () async {
-      final total = await _store.expenseTotalBetween(from, to);
-      final expenses = await _store.expensesBetween(from, to);
+      final income = widget.income;
+      final total = await _store.expenseTotalBetween(from, to, income: income);
+      final expenses = await _store.expensesBetween(from, to, income: income);
       if (!mounted) return;
       setState(() {
         _total = total;
@@ -207,6 +217,8 @@ class _ExpenseTabState extends State<_ExpenseTab> with PeriodRange {
   @override
   Widget build(BuildContext context) {
     final total = _total;
+    final word = widget.income ? 'আয়' : 'ব্যয়';
+    final color = widget.income ? saleColor : expenseColor;
     return RefreshIndicator(
       onRefresh: () async => onLoad(),
       child: ListView(
@@ -221,16 +233,16 @@ class _ExpenseTabState extends State<_ExpenseTab> with PeriodRange {
             )
           else ...[
             MetricCard(
-              label: 'মোট ব্যয়',
+              label: 'মোট $word',
               value: taka(total),
               icon: Icons.sell_outlined,
-              color: expenseColor,
+              color: color,
             ),
             const SizedBox(height: 16),
             if (_expenses.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('এই সময়ে কোনো ব্যয় লেখা হয়নি।')),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text('এই সময়ে কোনো $word লেখা হয়নি।')),
               )
             else
               for (final e in _expenses)
@@ -241,11 +253,8 @@ class _ExpenseTabState extends State<_ExpenseTab> with PeriodRange {
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: expenseColor.withValues(alpha: .12),
-                        child: const Icon(
-                          Icons.sell_outlined,
-                          color: expenseColor,
-                        ),
+                        backgroundColor: color.withValues(alpha: .12),
+                        child: Icon(Icons.sell_outlined, color: color),
                       ),
                       title: Text(
                         e.category,

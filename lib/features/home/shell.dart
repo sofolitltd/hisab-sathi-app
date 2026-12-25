@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/notifications/notifier.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
+import 'package:hisab_sathi/core/user_type.dart';
+import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_form.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_navigation.dart';
 import 'package:hisab_sathi/features/entries/entry_sheet.dart';
@@ -37,6 +39,7 @@ class _ShellState extends State<Shell> {
     Notifier.openCustomer.addListener(_openFromNotification);
     Notifier.openReport.addListener(_openReportFromNotification);
     _ledgerPill.addListener(_onLedgerPillChanged);
+    Store.instance.guestRecords.addListener(_onGuestRecords);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openFromNotification(),
     );
@@ -47,11 +50,76 @@ class _ShellState extends State<Shell> {
     Notifier.openCustomer.removeListener(_openFromNotification);
     Notifier.openReport.removeListener(_openReportFromNotification);
     _ledgerPill.removeListener(_onLedgerPillChanged);
+    Store.instance.guestRecords.removeListener(_onGuestRecords);
     _ledgerPill.dispose();
     super.dispose();
   }
 
   void _onLedgerPillChanged() => setState(() {});
+
+  void _onGuestRecords() => WidgetsBinding.instance
+    ..addPostFrameCallback((_) => _askGuestImport())
+    ..scheduleFrame();
+
+  /// ওপরের পাতা (যেমন লগইন) বন্ধ হলেও ডাকা হয়, কারণ ModalRoute.of-এ নির্ভর করে।
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context)?.isCurrent ?? false) _onGuestRecords();
+  }
+
+  bool _askingGuest = false;
+
+  /// লগইনের আগে লেখা হিসাব থাকলে এই অ্যাকাউন্টে আনবে কি না জিজ্ঞেস করে।
+  /// লগইনের পাতা খোলা থাকতে নয় — সেটা বন্ধ হয়ে এই পাতা সামনে এলে।
+  Future<void> _askGuestImport() async {
+    final store = Store.instance;
+    if (!mounted || _askingGuest || store.guestRecords.value == 0) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    _askingGuest = true;
+    final session = store.session;
+    final messenger = ScaffoldMessenger.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('আগের হিসাব আনবেন?'),
+        content: Text(
+          'লগইন করার আগে এই ফোনে ${bn(store.guestRecords.value)}টি হিসাব লেখা '
+          'হয়েছিল। এগুলো কি এই অ্যাকাউন্টে যোগ করবেন? অন্য কেউ লিখে থাকলে '
+          '"এখন না" চাপুন।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('এখন না'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('যোগ করুন'),
+          ),
+        ],
+      ),
+    );
+    try {
+      if (yes == true) {
+        await store.importGuest(session);
+        messenger.showSnackBar(
+          const SnackBar(content: Text('আগের হিসাব যোগ হয়েছে')),
+        );
+      } else {
+        await store.declineGuest();
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('হিসাব আনা যায়নি। অ্যাপ আবার খুলে চেষ্টা করুন'),
+        ),
+      );
+    } finally {
+      _askingGuest = false;
+    }
+  }
 
   void _openFromNotification() {
     final id = Notifier.openCustomer.value;
@@ -122,7 +190,11 @@ class _ShellState extends State<Shell> {
                 onTab: (i) => setState(() => _tab = i),
               ),
               LedgerScreen(pill: _ledgerPill),
-              const SaleScreen(),
+              // দোকান না হলে বিক্রয়/প্রোডাক্টের বদলে সাধারণ আয় (বেতন ইত্যাদি)।
+              if (UserTypeService.instance.isShop)
+                const SaleScreen()
+              else
+                const PurchaseScreen(income: true),
               const PurchaseScreen(),
               const ProfileScreen(),
             ],
@@ -255,10 +327,12 @@ class _SaleFab extends StatelessWidget {
         child: InkWell(
           customBorder: shape,
           onTap: onTap,
-          child: const Padding(
-            padding: EdgeInsets.all(18),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
             child: Icon(
-              Icons.point_of_sale_rounded,
+              UserTypeService.instance.isShop
+                  ? Icons.point_of_sale_rounded
+                  : Icons.savings_rounded,
               color: Colors.white,
               size: 30,
             ),

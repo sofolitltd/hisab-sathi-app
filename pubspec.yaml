@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.2.2+9
 
 environment:
-  sdk: ^3.13.5
+  sdk: ^3.14.4
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -33,11 +33,11 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   sqflite: ^2.4.4+2
   path: ^1.9.1
   intl: ^0.20.3
-  flutter_local_notifications: ^22.3.2
+  flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
   url_launcher: ^6.3.3
@@ -55,8 +55,9 @@ dependencies:
   speech_to_text: ^7.5.0
   image: ^4.12.0
   pdf: ^3.13.1
-  printing: ^5.15.1
+  printing: ^6.0.0
   share_plus: ^13.3.1
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -67,6 +68,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.8
 
 dependency_overrides:
   # sqlite3 3.7.1's bundled Android asset hash doesn't match the binary

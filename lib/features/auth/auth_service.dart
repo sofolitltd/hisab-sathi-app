@@ -120,6 +120,9 @@ class AuthService extends ChangeNotifier {
     }
     final salt = _newSalt();
     _users[ph] = {'name': n, 'salt': salt, 'hash': _hash(salt, p)};
+    SyncService.instance.cancelAuth();
+    await Store.instance.switchTo(ph);
+    await SyncService.instance.refreshPending();
     _current = ph;
     await _save();
     unawaited(SyncService.instance.connect(ph, p));
@@ -133,12 +136,16 @@ class AuthService extends ChangeNotifier {
     if (p == null) return 'PIN ঠিক ${bn(pinLength)} ডিজিটের হতে হবে';
     final u = _users[ph];
     if (u != null && _hash(u['salt'] as String, p) == u['hash']) {
+      SyncService.instance.cancelAuth();
+      await Store.instance.switchTo(ph);
+      await SyncService.instance.refreshPending();
       _current = ph;
       await _save();
       unawaited(SyncService.instance.connect(ph, p));
       return null;
     }
     // এই ফোনে নাম্বার নেই, বা PIN অন্য ফোনে বদলানো হয়েছে — সার্ভার থেকে যাচাই।
+    // সফল হলে SyncService নিজেই এই নাম্বারের ডাটাবেসে বদলে নেয়।
     final err = await SyncService.instance.login(ph, p);
     if (err != null) {
       return u == null ? err : 'PIN ঠিক নয়';
@@ -159,6 +166,9 @@ class AuthService extends ChangeNotifier {
     await SyncService.instance.logout();
     _current = null;
     await _save();
+    // আগের অ্যাকাউন্টের খাতা আর দেখানো হয় না; আবার লগইন করলে ফিরে আসে।
+    await Store.instance.switchTo(null);
+    await SyncService.instance.refreshPending();
   }
 
   /// সিঙ্ক শিট/বাটন থেকে সরাসরি সার্ভারে সংযোগ হলে (এই স্ক্রিনের [login]/
@@ -170,7 +180,9 @@ class AuthService extends ChangeNotifier {
     final p = cleanPin(pin);
     if (p == null) return;
     final u = _users[ph];
-    if (u != null && _current == ph && _hash(u['salt'] as String, p) == u['hash']) {
+    if (u != null &&
+        _current == ph &&
+        _hash(u['salt'] as String, p) == u['hash']) {
       return;
     }
     final salt = _newSalt();

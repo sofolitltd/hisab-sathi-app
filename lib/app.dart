@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/l10n.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
+import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/features/home/shell.dart';
+import 'package:hisab_sathi/features/onboarding/user_type_screen.dart';
 import 'package:hisab_sathi/features/sync/sync_service.dart';
 
 /// অ্যাপের মূল উইজেট — থিম, ভাষা, আর ফিরে এলে সিঙ্ক।
@@ -51,7 +53,17 @@ class _HisabSathiAppState extends State<HisabSathiApp>
       // লগইন বাধ্যতামূলক না — সরাসরি খাতায় ঢোকা যায়, লগইন/ব্যাকআপ প্রোফাইল
       // থেকে পরে ইচ্ছামতো করা যায় (AuthService এখনো দরকার: init() লোকাল
       // PIN/প্রোফাইল পুনরুদ্ধার করে, auto-reconnect sync-এর জন্য)।
-      home: const Shell(),
+      // প্রথমবার (বা নতুন অ্যাকাউন্টে) "আপনি কে?" জিজ্ঞেস করে তারপর খাতা।
+      // ধরন বদলালে Shell নতুন করে বানানো হয়, যাতে ট্যাবগুলো মিলে যায়।
+      home: ListenableBuilder(
+        listenable: UserTypeService.instance,
+        builder: (context, _) {
+          final type = UserTypeService.instance.current;
+          return type == null
+              ? const UserTypeScreen()
+              : Shell(key: ValueKey(type));
+        },
+      ),
     );
   }
 }
