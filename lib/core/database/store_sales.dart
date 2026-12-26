@@ -82,6 +82,8 @@ extension StoreSales on Store {
       note: _dueNote(note, name),
     );
     onLocalChange?.call();
+    // হোম/আয়-ব্যয় ট্যাব সাথে সাথে নতুন অঙ্ক দেখায়।
+    _notify();
     unawaited(scheduleDaily());
   }
 
@@ -148,6 +150,8 @@ extension StoreSales on Store {
       note: _dueNote(note, name),
     );
     onLocalChange?.call();
+    // হোম/আয়-ব্যয় ট্যাব সাথে সাথে নতুন অঙ্ক দেখায়।
+    _notify();
     unawaited(scheduleDaily());
     return ok;
   }
@@ -162,6 +166,8 @@ extension StoreSales on Store {
     );
     final ok = await _syncSaleDue(old: s, saleUid: s.uid, date: s.date);
     onLocalChange?.call();
+    // হোম/আয়-ব্যয় ট্যাব সাথে সাথে নতুন অঙ্ক দেখায়।
+    _notify();
     unawaited(scheduleDaily());
     return ok;
   }

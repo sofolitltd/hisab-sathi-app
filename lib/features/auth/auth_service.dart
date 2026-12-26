@@ -214,6 +214,36 @@ class AuthService extends ChangeNotifier {
     return null;
   }
 
+  /// এই খাতার সব হিসাব মোছে, অ্যাকাউন্ট থাকে। লগইন করা থাকলে [pin] লাগে আর
+  /// আগে সার্ভারের কপি মোছা হয় (একই অ্যাকাউন্টের অন্য ফোনেও মুছবে)।
+  /// সফল হলে null, নইলে বাংলা ত্রুটির বার্তা।
+  Future<String?> wipeData({String? pin}) async {
+    if (loggedIn) {
+      // PIN সার্ভারই যাচাই করে — অন্য ফোনে বদলালে এই ফোনের হ্যাশ পুরোনো থাকে।
+      final p = cleanPin(pin ?? '');
+      if (p == null) return 'PIN ঠিক ${bn(pinLength)} ডিজিটের হতে হবে';
+      final err = await SyncService.instance.accountAction('/account/wipe', p);
+      if (err != null) return err;
+    }
+    await Store.instance.wipeAll();
+    await SyncService.instance.refreshPending();
+    return null;
+  }
+
+  /// অ্যাকাউন্ট আর তার সব হিসাব সার্ভার ও এই ফোন থেকে চিরতরে মুছে লগআউট করে।
+  Future<String?> deleteAccount(String pin) async {
+    final ph = _current;
+    if (ph == null) return 'লগইন করা নেই';
+    final p = cleanPin(pin);
+    if (p == null) return 'PIN ঠিক ${bn(pinLength)} ডিজিটের হতে হবে';
+    final err = await SyncService.instance.accountAction('/account/delete', p);
+    if (err != null) return err;
+    await Store.instance.wipeAll();
+    _users.remove(ph);
+    await logout();
+    return null;
+  }
+
   Future<String?> changePin(String oldPin, String newPin) async {
     final u = _users[_current];
     if (u == null) return 'লগইন করা নেই';

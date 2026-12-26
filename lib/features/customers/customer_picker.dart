@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নাম টাইপ না করে পুরো তালিকা থেকে কাস্টমার বাছাই। বাতিল করলে null।
 Future<Customer?> pickCustomer(BuildContext context) =>
@@ -67,13 +69,18 @@ class _CustomerPickerState extends State<_CustomerPicker> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                0,
+                Space.lg,
+                Space.sm,
+              ),
               child: TextField(
                 controller: _search,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'ব্যক্তি খুঁজুন',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(AppIcons.search),
                 ),
               ),
             ),

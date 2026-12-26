@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class QuickAction extends StatelessWidget {
   const QuickAction({
@@ -21,15 +22,15 @@ class QuickAction extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: Space.md),
             child: Column(
               children: [
                 Icon(icon, color: enabled ? cs.primary : cs.outline),
-                const SizedBox(height: 4),
+                const SizedBox(height: Space.xs),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: FontSize.small,
                     color: enabled ? cs.onSurface : cs.outline,
                   ),
                 ),

@@ -81,10 +81,13 @@ extension StoreStats on Store {
   /// নির্দিষ্ট সময়ের মধ্যে মোট দিলাম (baki) ও পেলাম (joma), সবাই মিলিয়ে।
   /// [ledger] দিলে শুধু এখন সেই দিকের লোকেরা, আর তখন baki = সেই দিকের হিসাব
   /// বাড়া, joma = কমা — দেনায় তাই পেলাম/দিলাম অদলবদল হয়ে আসে।
+  /// [cashOnly] = শুধু হাতে হাতে দেওয়া/পাওয়া — বিক্রয়/আয়/ব্যয়ের বাকির
+  /// এন্ট্রি (`-due-`) বাদ, কারণ সেগুলোতে কোনো টাকা হাত বদল হয়নি।
   Future<({double baki, double joma, int count})> totalsBetween(
     DateTime? from,
     DateTime? to, [
     Ledger? ledger,
+    bool cashOnly = false,
   ]) async {
     final ids = ledger == null
         ? null
@@ -99,6 +102,7 @@ extension StoreStats on Store {
       JOIN customers c ON c.id = e.customer_id
       WHERE e.deleted = 0 AND c.deleted = 0
         AND e.date >= ? AND e.date < ?
+        ${cashOnly ? "AND e.uid NOT LIKE '%-due-%'" : ''}
         ${ids == null ? '' : 'AND e.customer_id IN (${List.filled(ids.length, '?').join(',')})'}
       GROUP BY e.type
     ''',

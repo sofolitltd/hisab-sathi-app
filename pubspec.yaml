@@ -58,6 +58,10 @@ dependencies:
   printing: ^6.0.0
   share_plus: ^13.3.1
   material_ui: ^1.14.0
+  local_auth: ^3.0.4
+  package_info_plus: ^10.2.2
+  device_info_plus: ^13.3.0
+  ota_update: ^7.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -92,15 +96,24 @@ flutter:
     - assets/logo/logo_256.png
 
   fonts:
-    - family: AnekBangla
+    # Li Ador Noirrit (lipighor.com) — ফাইলগুলো git-এ নেই, লাইসেন্সের কারণে।
+    - family: LiAdorNoirrit
       fonts:
-        - asset: assets/fonts/AnekBangla-Regular.ttf
-        - asset: assets/fonts/AnekBangla-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/AnekBangla-SemiBold.ttf
+        - asset: assets/fonts/LiAdorNoirrit-Light.ttf
+          weight: 300
+        - asset: assets/fonts/LiAdorNoirrit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/LiAdorNoirrit-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/AnekBangla-Bold.ttf
+        - asset: assets/fonts/LiAdorNoirrit-Bold.ttf
           weight: 700
+    # Phosphor Icons (MIT, assets/fonts/phosphor/LICENSE) — AppIcons দেখুন।
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -138,7 +151,7 @@ flutter_launcher_icons:
   android: true
   ios: false
   min_sdk_android: 21
-  adaptive_icon_background: "#F8FAFC"
+  adaptive_icon_background: "#0B5E3E"
   adaptive_icon_foreground: assets/logo/icon_foreground.png
 
 flutter_native_splash:
@@ -147,4 +160,5 @@ flutter_native_splash:
   android_12:
     color: "#F8FAFC"
     image: assets/logo/icon_foreground.png
+    icon_background_color: "#0B5E3E"
   web: true

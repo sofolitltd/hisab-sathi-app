@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/voice/voice.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_navigation.dart';
 import 'package:hisab_sathi/features/customers/widgets/customer_card.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নাম বা মোবাইল লিখলে মিলে যাওয়া কাস্টমারের সাজেশন তালিকা; ট্যাপ করলে খাতা খোলে।
 class CustomerSearch extends StatefulWidget {
@@ -40,13 +42,13 @@ class _CustomerSearchState extends State<CustomerSearch> {
     viewHintText: 'নাম বা মোবাইল দিয়ে খুঁজুন',
     builder: (context, controller) => IconButton(
       tooltip: 'খুঁজুন',
-      icon: const Icon(Icons.search_rounded),
+      icon: const Icon(AppIcons.search),
       onPressed: () => controller.openView(),
     ),
     viewTrailing: [
       IconButton(
         tooltip: 'মুছুন',
-        icon: const Icon(Icons.close_rounded),
+        icon: const Icon(AppIcons.close),
         onPressed: _controller.clear,
       ),
       MicButton(onText: _voice),
@@ -67,10 +69,15 @@ class _CustomerSearchState extends State<CustomerSearch> {
               return a.name.compareTo(b.name);
             });
       return [
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         for (final c in list)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.xs,
+              Space.lg,
+              Space.xs,
+            ),
             child: CustomerCard(
               customer: c,
               onTap: () {

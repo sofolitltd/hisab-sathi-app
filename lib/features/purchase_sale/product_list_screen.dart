@@ -5,6 +5,9 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/purchase_sale/product_form_sheet.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// প্রোডাক্ট লিস্ট — অ্যাড/এডিট/মোছা।
 class ProductListScreen extends StatelessWidget {
@@ -19,13 +22,18 @@ class ProductListScreen extends StatelessWidget {
           'এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('বাতিল'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('মুছুন'),
+          DialogButtons(
+            children: [
+              FilledButton(
+                style: dangerButtonStyle(ctx),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('মুছুন'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('বাতিল'),
+              ),
+            ],
           ),
         ],
       ),
@@ -47,14 +55,14 @@ class ProductListScreen extends StatelessWidget {
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
             itemCount: products.length,
             itemBuilder: (context, i) {
               final p = products[i];
               return ListTile(
                 leading: CircleAvatar(
                   backgroundColor: reportColor.withValues(alpha: .12),
-                  child: Icon(Icons.inventory_2_outlined, color: reportColor),
+                  child: Icon(AppIcons.product, color: reportColor),
                 ),
                 title: Text(p.name),
                 subtitle: Text(
@@ -63,7 +71,7 @@ class ProductListScreen extends StatelessWidget {
                 ),
                 onTap: () => showProductForm(context, product: p),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(AppIcons.delete),
                   onPressed: () => _confirmDelete(context, p),
                 ),
               );
@@ -73,7 +81,7 @@ class ProductListScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showProductForm(context),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(AppIcons.add),
         label: const Text('নতুন প্রোডাক্ট'),
       ),
     );

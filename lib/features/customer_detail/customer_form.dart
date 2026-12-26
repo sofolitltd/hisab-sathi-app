@@ -7,6 +7,8 @@ import 'package:hisab_sathi/core/photo/photo.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/phone_field.dart';
 import 'package:hisab_sathi/features/customer_detail/widgets/customer_name_field.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নতুন কাস্টমার যোগ বা এডিট। নতুন হলে id ফেরত দেয়।
 Future<int?> showCustomerForm(BuildContext context, {Customer? customer}) =>
@@ -66,18 +68,18 @@ class _CustomerFormState extends State<CustomerForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(AppIcons.camera),
               title: const Text('ক্যামেরা দিয়ে ছবি তুলুন'),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(AppIcons.gallery),
               title: const Text('গ্যালারি থেকে বাছাই'),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
             if (_photo.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.delete_outline),
+                leading: const Icon(AppIcons.delete),
                 title: const Text('ছবি সরান'),
                 onTap: () => Navigator.pop(ctx, 'remove'),
               ),
@@ -103,16 +105,16 @@ class _CustomerFormState extends State<CustomerForm> {
   List<String> get _phones => [_phone.text, for (final c in _extra) c.text];
 
   Widget _extraPhoneField(TextEditingController c) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.only(top: Space.md),
     child: TextField(
       controller: c,
       keyboardType: TextInputType.phone,
       decoration: InputDecoration(
         hintText: 'আরেকটি নম্বর',
-        prefixIcon: const Icon(Icons.phone_outlined),
+        prefixIcon: const Icon(AppIcons.call),
         suffixIcon: IconButton(
           tooltip: 'নম্বরটি সরান',
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(AppIcons.close),
           onPressed: () => setState(() {
             _extra.remove(c);
             c.dispose();
@@ -154,7 +156,7 @@ class _CustomerFormState extends State<CustomerForm> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,19 +167,19 @@ class _CustomerFormState extends State<CustomerForm> {
                   child: Text(
                     _isNew ? 'নতুন ব্যক্তি' : 'তথ্য এডিট',
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: FontSize.title,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 IconButton(
                   tooltip: 'বন্ধ করুন',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Center(
               child: GestureDetector(
                 onTap: _pickPhoto,
@@ -192,7 +194,7 @@ class _CustomerFormState extends State<CustomerForm> {
                           ? null
                           : photoProvider(_photo),
                       child: _photo.isEmpty
-                          ? const Icon(Icons.person_rounded, size: 44)
+                          ? const Icon(AppIcons.person, size: 44)
                           : null,
                     ),
                     Positioned(
@@ -202,7 +204,7 @@ class _CustomerFormState extends State<CustomerForm> {
                         radius: 15,
                         backgroundColor: Theme.of(context).colorScheme.primary,
                         child: const Icon(
-                          Icons.photo_camera_rounded,
+                          AppIcons.camera,
                           size: 16,
                           color: Colors.white,
                         ),
@@ -212,23 +214,23 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: Space.sm),
             Text(
               'ছবি (ঐচ্ছিক)',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: FontSize.caption,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             CustomerNameField(
               controller: _name,
               focusNode: _nameFocus,
               isNew: _isNew,
               onExisting: _openExisting,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             PhoneField(controller: _phone),
             for (final c in _extra) _extraPhoneField(c),
             if (_extra.length < maxExtraPhones)
@@ -237,20 +239,20 @@ class _CustomerFormState extends State<CustomerForm> {
                 child: TextButton.icon(
                   onPressed: () =>
                       setState(() => _extra.add(TextEditingController())),
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(AppIcons.add),
                   label: const Text('আরও নম্বর যোগ করুন'),
                 ),
               )
             else
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
             TextField(
               controller: _address,
               decoration: const InputDecoration(
                 hintText: 'ঠিকানা (ঐচ্ছিক)',
-                prefixIcon: Icon(Icons.location_on_outlined),
+                prefixIcon: Icon(AppIcons.location),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.xl),
             FilledButton(onPressed: _save, child: const Text('সেভ করুন')),
           ],
         ),

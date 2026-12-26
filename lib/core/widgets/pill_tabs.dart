@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// পিল-শেপ ট্যাব — ক্যাপসুল ব্যাকগ্রাউন্ডে বাছাই করা অংশ ভরা রঙে। খাতা
 /// বাছাই (পাওনা/দেনা) আর আয়-ব্যয় রিপোর্টের ট্যাব, দুই জায়গাতেই একই রকম।
@@ -17,10 +18,10 @@ class PillTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(Space.xs),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Row(
         children: [
@@ -32,10 +33,10 @@ class PillTabs extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOut,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
                   decoration: BoxDecoration(
                     color: i == selected ? cs.primary : Colors.transparent,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                   alignment: Alignment.center,
                   child: Text(

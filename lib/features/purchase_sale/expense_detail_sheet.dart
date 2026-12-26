@@ -6,6 +6,10 @@ import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/entries/widgets/note_field.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/expense_category_field.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
+import 'package:hisab_sathi/features/purchase_sale/widgets/due_entry_fields.dart';
 
 /// আগের ব্যয়/আয়ের বিস্তারিত — ক্যাটেগরি/টাকা/নোট/তারিখ এডিট বা পুরোটা মোছা।
 Future<void> showExpenseDetailSheet(BuildContext context, Expense expense) =>
@@ -32,6 +36,9 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
   List<String> _recent = [];
   bool _saving = false;
 
+  /// এই আয়/ব্যয়ের আগের বাকি (থাকলে) খুলেই দেখানো হয়।
+  final _due = DueEntry();
+
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
@@ -39,6 +46,17 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
   void initState() {
     super.initState();
     _loadCategories();
+    _loadDue();
+  }
+
+  Future<void> _loadDue() async {
+    final d = (await Store.instance.expenseDues())[widget.expense.uid];
+    final c = d == null ? null : Store.instance.byId(d.customerId);
+    if (!mounted || d == null || c == null) return;
+    _due
+      ..toggle(true)
+      ..pick(c);
+    _due.paid.text = _fmt(widget.expense.amount - d.due);
   }
 
   bool get _income => widget.expense.isIncome;
@@ -55,6 +73,7 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
     for (final c in [_category, _amount, _note]) {
       c.dispose();
     }
+    _due.dispose();
     super.dispose();
   }
 
@@ -80,6 +99,14 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
       return toast(context, 'সঠিক টাকার অঙ্ক লিখুন');
     }
 
+    final due = _due.dueOf(amount);
+    if (due > 0.009 && !_due.hasPerson) {
+      return toast(
+        context,
+        _income ? 'কার কাছে পাবেন, লিখুন' : 'কার কাছে বাকি, লিখুন',
+      );
+    }
+
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     await Store.instance.updateExpense(
@@ -88,6 +115,8 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
       amount: amount,
       date: _date,
       note: _note.text,
+      customerId: due > 0.009 ? await _due.resolveCustomerId() : null,
+      due: due,
     );
     if (!mounted) return;
     messenger
@@ -102,13 +131,18 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
       builder: (ctx) => AlertDialog(
         title: Text('এই $_word মুছবেন?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('বাতিল'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('মুছুন'),
+          DialogButtons(
+            children: [
+              FilledButton(
+                style: dangerButtonStyle(ctx),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('মুছুন'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('বাতিল'),
+              ),
+            ],
           ),
         ],
       ),
@@ -123,7 +157,12 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(
+          Space.xl,
+          Space.lg,
+          Space.xl,
+          Space.xl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -134,50 +173,54 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
                   child: Text(
                     '$_word এডিট',
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: FontSize.title,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 IconButton(
                   tooltip: 'মুছুন',
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(AppIcons.delete),
                   onPressed: _delete,
                 ),
                 IconButton(
                   tooltip: 'বন্ধ করুন',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             ExpenseCategoryField(
               controller: _category,
               recent: _recent,
               income: _income,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             TextField(
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: _color,
-              ),
-              decoration: const InputDecoration(
+              style: amountTextStyle(_color),
+              decoration: InputDecoration(
                 hintText: 'টাকার অঙ্ক',
-                prefixText: '৳ ',
+                prefixIcon: const Icon(AppIcons.amount),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             NoteField(controller: _note, hint: 'নোট (ঐচ্ছিক)'),
+            ListenableBuilder(
+              listenable: _amount,
+              builder: (context, _) => DueEntryFields(
+                due: _due,
+                total: parseAmount(_amount.text) ?? 0,
+                income: _income,
+              ),
+            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
+              leading: const Icon(AppIcons.date),
               title: Text(
                 DateUtils.isSameDay(_date, DateTime.now())
                     ? 'আজ, ${fmtDateDMY(_date)}'
@@ -186,11 +229,11 @@ class _ExpenseDetailSheetState extends State<_ExpenseDetailSheet> {
               trailing: const Text('বদলান'),
               onTap: _pickDate,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: _color),
               onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(AppIcons.check),
               label: const Text('সেভ করুন'),
             ),
           ],

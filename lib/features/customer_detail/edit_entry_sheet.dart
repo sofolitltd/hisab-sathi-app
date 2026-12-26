@@ -8,6 +8,9 @@ import 'package:hisab_sathi/core/notifications/notifier.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/entries/due_reminder.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// আগের এন্ট্রির টাকা, তারিখ ও নোট বদলানো।
 class EditEntrySheet extends StatefulWidget {
@@ -135,16 +138,24 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        padding: const EdgeInsets.fromLTRB(
+          Space.xl,
+          Space.xl,
+          Space.xl,
+          Space.xl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               '${widget.title} এডিট',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: FontSize.title,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             TextField(
               controller: _amount,
               autofocus: true,
@@ -154,45 +165,30 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
               ],
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
+              style: amountTextStyle(color),
               decoration: InputDecoration(
                 hintText: 'টাকার পরিমাণ',
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 8),
-                  child: Text(
-                    '৳',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                    ),
-                  ),
-                ),
-                prefixIconConstraints: const BoxConstraints(),
+                prefixIcon: const Icon(AppIcons.amount),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             TextField(
               controller: _note,
               decoration: const InputDecoration(
                 hintText: 'নোট (ঐচ্ছিক)',
-                prefixIcon: Icon(Icons.notes_rounded),
+                prefixIcon: Icon(AppIcons.note),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
+              leading: const Icon(AppIcons.date),
               title: Text(fmtDate(_date)),
               trailing: const Text('বদলান'),
               onTap: _pickDate,
             ),
             if (_withDue) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               DueReminderFields(
                 label: LedgerText.of(widget.customer!.direction).whenAsk,
                 due: _due,
@@ -203,11 +199,11 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
                 onTime: (t) => setState(() => _remindTime = t),
               ),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: color),
               onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(AppIcons.check),
               label: const Text('সেভ করুন'),
             ),
           ],

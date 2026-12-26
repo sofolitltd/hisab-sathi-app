@@ -7,6 +7,8 @@ import 'package:hisab_sathi/core/voice/voice.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
 import 'package:hisab_sathi/features/customers/customer_filters.dart';
 import 'package:hisab_sathi/features/customers/widgets/customer_card.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// তালিকার একজন একজন করে নাম আর বাকির টাকা পড়ে শোনায় — প্লে, পজ,
 /// আগের-পরের আর যেকোনো নামে চাপ দিয়ে সেখান থেকে শোনা।
@@ -148,7 +150,7 @@ class _AudioListSheetState extends State<_AudioListSheet> {
     if (_list.isEmpty) {
       return const SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(Space.x3l),
           child: Text('তালিকায় কেউ নেই', textAlign: TextAlign.center),
         ),
       );
@@ -163,7 +165,7 @@ class _AudioListSheetState extends State<_AudioListSheet> {
         children: [
           // এখন যাকে পড়ছে
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, 0),
             child: Column(
               children: [
                 Text(
@@ -175,22 +177,22 @@ class _AudioListSheetState extends State<_AudioListSheet> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
                 NameAvatar(c, radius: 32),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 Text(
                   c.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: FontSize.title,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   c.hasDue ? taka(c.balance) : 'কোনো ${t.addTitle} নেই',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: FontSize.title,
                     fontWeight: FontWeight.w700,
                     color: c.hasDue
                         ? ledgerAccent(
@@ -200,12 +202,12 @@ class _AudioListSheetState extends State<_AudioListSheet> {
                         : cs.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
                 LinearProgressIndicator(
                   value: (_i + 1) / _list.length,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -213,9 +215,9 @@ class _AudioListSheetState extends State<_AudioListSheet> {
                       tooltip: 'আগের জন',
                       iconSize: 32,
                       onPressed: _i > 0 ? () => _jump(_i - 1) : null,
-                      icon: const Icon(Icons.skip_previous_rounded),
+                      icon: const Icon(AppIcons.previous),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: Space.lg),
                     IconButton.filled(
                       tooltip: _playing ? 'থামান' : 'শুনুন',
                       iconSize: 40,
@@ -223,20 +225,16 @@ class _AudioListSheetState extends State<_AudioListSheet> {
                         fixedSize: const Size(68, 68),
                       ),
                       onPressed: _playing ? _pause : _play,
-                      icon: Icon(
-                        _playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                      ),
+                      icon: Icon(_playing ? AppIcons.pause : AppIcons.play),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: Space.lg),
                     IconButton(
                       tooltip: 'পরের জন',
                       iconSize: 32,
                       onPressed: _i < _list.length - 1
                           ? () => _jump(_i + 1)
                           : null,
-                      icon: const Icon(Icons.skip_next_rounded),
+                      icon: const Icon(AppIcons.next),
                     ),
                   ],
                 ),
@@ -249,13 +247,13 @@ class _AudioListSheetState extends State<_AudioListSheet> {
             child: ListView.separated(
               controller: _scroll,
               padding: EdgeInsets.fromLTRB(
-                16,
+                Space.lg,
                 0,
-                16,
-                12 + MediaQuery.paddingOf(context).bottom,
+                Space.lg,
+                Space.md + MediaQuery.paddingOf(context).bottom,
               ),
               itemCount: _list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
               itemBuilder: (context, i) => CustomerCard(
                 key: _keys.putIfAbsent(i, GlobalKey.new),
                 customer: _list[i],

@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:hisab_sathi/core/design/app_icons.dart';
 import 'package:hisab_sathi/features/sync/sync_button.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
-/// উপরের বার — লোগো, অ্যাপের নাম আর সিঙ্ক বাটন। আগে এখানে পাওনা/দেনা মোড
-/// সুইচ ছিল; সেটা সরানো হয়েছে যাতে প্রতিটা ট্যাব একটাই, সরাসরি লিস্ট দেখায়।
+/// উপরের বার — লোগো, অ্যাপের নাম, সিঙ্ক বাটন আর প্রোফাইলের বৃত্ত।
 class TopBar extends StatelessWidget {
   const TopBar({super.key, required this.onProfileTap});
 
-  /// লোগোতে চাপলে প্রোফাইল ট্যাবে যাওয়ার জন্য।
+  /// প্রোফাইলের বৃত্তে চাপলে প্রোফাইল পাতা খোলে।
   final VoidCallback onProfileTap;
 
   static const _logo = 30.0;
@@ -16,29 +17,40 @@ class TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 12, 2),
+      padding: const EdgeInsets.fromLTRB(
+        Space.lg,
+        Space.sm,
+        Space.md,
+        Space.xxs,
+      ),
       child: Row(
         children: [
-          Tooltip(
-            message: 'প্রোফাইল',
-            child: InkWell(
-              borderRadius: BorderRadius.circular(_radius),
-              onTap: onProfileTap,
-              child: Image.asset(
-                'assets/logo/logo_256.png',
-                width: _logo,
-                height: _logo,
-              ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(_radius),
+            child: Image.asset(
+              'assets/logo/logo_256.png',
+              width: _logo,
+              height: _logo,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.sm),
           const Expanded(
             child: Text(
               'হিসাব সাথী',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: FontSize.title,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          const SyncButton(size: 36),
+          const SyncButton(),
+          const SizedBox(width: Space.xs),
+          // প্রোফাইল আর ট্যাব নয় — Gmail-এর মতো ওপরের ডান কোণের বৃত্ত।
+          IconButton.filledTonal(
+            tooltip: 'প্রোফাইল',
+            onPressed: onProfileTap,
+            icon: const Icon(AppIcons.person),
+          ),
         ],
       ),
     );

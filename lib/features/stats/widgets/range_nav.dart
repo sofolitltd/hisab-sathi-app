@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/stats/stats_period.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// ‹ তারিখ › — তীরে আগে-পিছে, মাঝে চাপলে ক্যালেন্ডার।
 class RangeNav extends StatelessWidget {
@@ -59,30 +61,26 @@ class RangeNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: Space.sm),
       child: Row(
         children: [
           IconButton(
             tooltip: 'আগের',
             visualDensity: VisualDensity.compact,
             onPressed: () => onShift(-1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: const Icon(AppIcons.chevronLeft),
           ),
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               onTap: onPick,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: Space.sm),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.calendar_today_rounded,
-                      size: 16,
-                      color: cs.primary,
-                    ),
-                    const SizedBox(width: 6),
+                    Icon(AppIcons.date, size: 16, color: cs.primary),
+                    const SizedBox(width: Space.sm),
                     Flexible(
                       child: Text(
                         _rangeLabel(),
@@ -100,7 +98,7 @@ class RangeNav extends StatelessWidget {
             tooltip: 'পরের',
             visualDensity: VisualDensity.compact,
             onPressed: _atLatest ? null : () => onShift(1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: const Icon(AppIcons.chevronRight),
           ),
         ],
       ),

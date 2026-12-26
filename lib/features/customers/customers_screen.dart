@@ -13,6 +13,8 @@ import 'package:hisab_sathi/features/customers/widgets/customer_card.dart';
 import 'package:hisab_sathi/features/customers/widgets/empty_state.dart';
 import 'package:hisab_sathi/features/customers/widgets/pabo_debo_total.dart';
 import 'package:hisab_sathi/features/printing/print_sheet.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// সব কাস্টমারের তালিকা — খোঁজা ও ফিল্টার।
 class CustomersScreen extends StatefulWidget {
@@ -87,7 +89,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
               children: [
                 _sheetLabel(ctx, 'সাজানো'),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    0,
+                    Space.lg,
+                    Space.sm,
+                  ),
                   // ক্রম বদলালে শিট খোলা থাকে, যাতে ফিল্টারও বাছাই করা যায়
                   child: SegmentedButton<CustomerSort>(
                     showSelectedIcon: false,
@@ -98,12 +105,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       ),
                       ButtonSegment(
                         value: CustomerSort.high,
-                        icon: Icon(Icons.south_rounded, size: 16),
+                        icon: Icon(AppIcons.arrowDown, size: 16),
                         label: Text('টাকা বেশি'),
                       ),
                       ButtonSegment(
                         value: CustomerSort.low,
-                        icon: Icon(Icons.north_rounded, size: 16),
+                        icon: Icon(AppIcons.arrowUp, size: 16),
                         label: Text('টাকা কম'),
                       ),
                     ],
@@ -118,9 +125,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 for (final f in CustomerFilter.values)
                   ListTile(
                     leading: Icon(
-                      f == _filter
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
+                      f == _filter ? AppIcons.radioOn : AppIcons.radioOff,
                       color: f == _filter
                           ? Theme.of(ctx).colorScheme.primary
                           : null,
@@ -141,7 +146,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 
   Widget _sheetLabel(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+    padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, Space.sm),
     child: Text(
       text,
       style: TextStyle(
@@ -165,19 +170,19 @@ class _CustomersScreenState extends State<CustomersScreen> {
             actions: [
               IconButton(
                 tooltip: 'তালিকা শুনুন',
-                icon: const Icon(Icons.volume_up_rounded),
+                icon: const Icon(AppIcons.speak),
                 onPressed: list.isEmpty
                     ? null
                     : () => showAudioListSheet(context, list),
               ),
               IconButton(
                 tooltip: 'তালিকা প্রিন্ট',
-                icon: const Icon(Icons.print_outlined),
+                icon: const Icon(AppIcons.print),
                 onPressed: () => showPrintSheet(context),
               ),
               IconButton(
                 tooltip: 'নতুন ব্যক্তি',
-                icon: const Icon(Icons.person_add_alt_1_rounded),
+                icon: const Icon(AppIcons.personAdd),
                 onPressed: () async {
                   final id = await showCustomerForm(context);
                   if (id != null && context.mounted) openCustomer(context, id);
@@ -189,7 +194,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    0,
+                    Space.lg,
+                    Space.sm,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -198,7 +208,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             hintText: 'নাম বা মোবাইল দিয়ে খুঁজুন',
-                            prefixIcon: const Icon(Icons.search_rounded),
+                            prefixIcon: const Icon(AppIcons.search),
                             suffixIcon: _search.text.isEmpty
                                 ? MicButton(
                                     onText: (t) => setState(() {
@@ -210,14 +220,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                     }),
                                   )
                                 : IconButton(
-                                    icon: const Icon(Icons.close_rounded),
+                                    icon: const Icon(AppIcons.close),
                                     onPressed: () =>
                                         setState(() => _search.clear()),
                                   ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Space.sm),
                       Badge(
                         isLabelVisible:
                             _filter != CustomerFilter.all ||
@@ -228,11 +238,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
                           style: IconButton.styleFrom(
                             fixedSize: const Size(52, 52),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
                           ),
                           onPressed: _pickFilter,
-                          icon: const Icon(Icons.tune_rounded),
+                          icon: const Icon(AppIcons.filter),
                         ),
                       ),
                     ],
@@ -242,12 +252,17 @@ class _CustomersScreenState extends State<CustomersScreen> {
               if (all.isNotEmpty && pabo + debo > 0)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.xl,
+                      Space.sm,
+                      Space.xl,
+                      0,
+                    ),
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 6,
+                      spacing: Space.sm,
+                      runSpacing: Space.sm,
                       children: [
                         Text(
                           [
@@ -284,10 +299,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    Space.sm,
+                    Space.lg,
+                    Space.fabClearance,
+                  ),
                   sliver: SliverList.separated(
                     itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: Space.sm),
                     itemBuilder: (_, i) => CustomerCard(customer: list[i]),
                   ),
                 ),

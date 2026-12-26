@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/pin_field.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// লগইন ও সাইন আপ — ফোন নাম্বার + ৫ ডিজিটের PIN (বিকাশের মতো)।
 /// লগইন বাধ্যতামূলক না — প্রোফাইল থেকে ইচ্ছামতো পুশ করা একটা সাধারণ রুট,
@@ -108,7 +110,7 @@ class _AuthScreenState extends State<AuthScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Space.x2l),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
@@ -121,7 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       height: 84,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Space.lg),
                   Text(
                     _signUp ? 'নতুন অ্যাকাউন্ট খুলুন' : 'হিসাব সাথী-তে লগইন',
                     textAlign: TextAlign.center,
@@ -129,7 +131,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: Space.sm),
                   Text(
                     _signUp
                         ? 'নাম, ফোন নাম্বার আর ${bn(PinField.pinLength)} ডিজিটের PIN দিন'
@@ -137,7 +139,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     textAlign: TextAlign.center,
                     style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: Space.x3l),
                   if (_signUp) ...[
                     TextField(
                       controller: _name,
@@ -145,10 +147,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'আপনার নাম',
-                        prefixIcon: Icon(Icons.person_rounded),
+                        prefixIcon: Icon(AppIcons.person),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: Space.lg),
                   ],
                   TextField(
                     controller: _phone,
@@ -166,10 +168,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     decoration: const InputDecoration(
                       labelText: 'ফোন নাম্বার',
                       hintText: '০১৭XXXXXXXX',
-                      prefixIcon: Icon(Icons.phone_rounded),
+                      prefixIcon: Icon(AppIcons.call),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Space.lg),
                   PinField(
                     label: _signUp
                         ? 'PIN (${bn(PinField.pinLength)} ডিজিট)'
@@ -186,7 +188,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     },
                   ),
                   if (_signUp) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: Space.lg),
                     PinField(
                       label: 'আবার PIN দিন',
                       controller: _pin2,
@@ -198,14 +200,14 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ],
                   if (_err != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: Space.md),
                     Text(
                       _err!,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: cs.error),
                     ),
                   ],
-                  const SizedBox(height: 22),
+                  const SizedBox(height: Space.x2l),
                   FilledButton(
                     onPressed:
                         _busy ||
@@ -222,7 +224,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           )
                         : Text(_signUp ? 'সাইন আপ' : 'লগইন'),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Space.md),
                   TextButton(
                     onPressed: _busy ? null : _toggle,
                     child: Text(

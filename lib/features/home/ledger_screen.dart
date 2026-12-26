@@ -5,6 +5,7 @@ import 'package:hisab_sathi/core/widgets/pill_tabs.dart';
 import 'package:hisab_sathi/features/customers/customers_screen.dart';
 import 'package:hisab_sathi/features/dashboard/dashboard_screen.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/customer_search.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// "দেনা পাওনা" ট্যাব — অন্য রিপোর্ট পেজগুলোর মতোই সাদা AppBar টাইটেল,
 /// নিচে পিল-ট্যাব: দেনা-পাওনা (আগের হোম/ড্যাশবোর্ড) ও ব্যক্তি (ব্যক্তি
@@ -43,7 +44,12 @@ class _LedgerScreenState extends State<LedgerScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.md,
+              Space.lg,
+              Space.xs,
+            ),
             child: PillTabs(
               labels: const ['দেনা-পাওনা', 'ব্যক্তি'],
               selected: widget.pill.value,

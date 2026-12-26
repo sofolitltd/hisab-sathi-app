@@ -6,6 +6,8 @@ import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
 import 'package:hisab_sathi/features/contact_log/contact_log.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class BalanceCard extends StatelessWidget {
   const BalanceCard({
@@ -25,14 +27,14 @@ class BalanceCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(Space.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 NameAvatar(c, radius: 30),
-                const SizedBox(width: 14),
+                const SizedBox(width: Space.lg),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,7 +52,7 @@ class BalanceCard extends StatelessWidget {
                         child: Text(
                           taka(c.balance),
                           style: TextStyle(
-                            fontSize: 32,
+                            fontSize: FontSize.hero,
                             fontWeight: FontWeight.w700,
                             height: 1.25,
                             color: c.hasDue ? bakiColor : jomaColor,
@@ -63,7 +65,7 @@ class BalanceCard extends StatelessWidget {
               ],
             ),
             if (c.phone.isNotEmpty || c.address.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Text(
                 [...c.phones, c.address].where((s) => s.isNotEmpty).join(' • '),
                 style: TextStyle(color: cs.onSurfaceVariant),
@@ -74,11 +76,11 @@ class BalanceCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.event_rounded,
+                    AppIcons.date,
                     size: 20,
                     color: dueColor(context, c.dueDate),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
                       c.dueDate == null
@@ -93,20 +95,18 @@ class BalanceCard extends StatelessWidget {
                 ],
               ),
               DueChangeCount(customer: c),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               InkWell(
                 onTap: onReminder,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Row(
                   children: [
                     Icon(
-                      reminderActive
-                          ? Icons.notifications_active_rounded
-                          : Icons.notifications_off_outlined,
+                      reminderActive ? AppIcons.reminder : AppIcons.reminderOff,
                       size: 20,
                       color: reminderActive ? cs.primary : cs.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: Text(
                         reminderActive

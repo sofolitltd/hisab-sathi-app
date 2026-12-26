@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/printing/print_slips.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// বাকির তালিকা প্রিন্টের অপশন — কীভাবে সাজাবে, কোন ক্রমে।
 Future<void> showPrintSheet(BuildContext context) => showModalBottomSheet(
@@ -73,7 +74,7 @@ class _PrintSheetState extends State<_PrintSheet> {
                 IconButton(
                   tooltip: 'বন্ধ করুন',
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -164,8 +165,8 @@ class _PrintSheetState extends State<_PrintSheet> {
                         setState(() => _showAllMonths = !_showAllMonths),
                     icon: Icon(
                       _showAllMonths
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
+                          ? AppIcons.expandLess
+                          : AppIcons.expandMore,
                     ),
                     label: Text(
                       _showAllMonths
@@ -198,7 +199,7 @@ class _PrintSheetState extends State<_PrintSheet> {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.print_rounded),
+                  : const Icon(AppIcons.print),
               label: Text(
                 count == 0 ? 'কারও ${_t.addTitle} নেই' : 'প্রিন্ট / PDF',
               ),

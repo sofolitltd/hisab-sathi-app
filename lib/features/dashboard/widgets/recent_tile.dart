@@ -4,6 +4,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_navigation.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class RecentTile extends StatelessWidget {
   const RecentTile({super.key, required this.entry, required this.name});
@@ -24,10 +26,10 @@ class RecentTile extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           color: color.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Icon(
-          isBaki ? Icons.north_east_rounded : Icons.south_west_rounded,
+          isBaki ? AppIcons.gave : AppIcons.got,
           color: color,
           size: 20,
         ),
@@ -48,7 +50,7 @@ class RecentTile extends StatelessWidget {
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 15,
+          fontSize: FontSize.body,
         ),
       ),
     );

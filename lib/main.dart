@@ -6,8 +6,10 @@ import 'package:hisab_sathi/app.dart';
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/notifications/notifier.dart';
 import 'package:hisab_sathi/core/user_type.dart';
+import 'package:hisab_sathi/features/app_lock/app_lock.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
 import 'package:hisab_sathi/features/sync/sync_service.dart';
+import 'package:hisab_sathi/core/text_size.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,5 +31,7 @@ Future<void> main() async {
   );
   Notifier.onExactGranted = Store.instance.rescheduleAll;
   await SyncService.instance.init();
+  await AppLock.instance.init();
+  await TextSizeService.instance.init();
   runApp(const HisabSathiApp());
 }

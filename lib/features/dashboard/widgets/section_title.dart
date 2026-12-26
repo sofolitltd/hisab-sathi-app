@@ -4,6 +4,7 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/features/customers/customer_filters.dart';
 import 'package:hisab_sathi/features/customers/widgets/pabo_debo_total.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class SectionTitle extends StatelessWidget {
   const SectionTitle({
@@ -24,12 +25,15 @@ class SectionTitle extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 6,
+      spacing: Space.sm,
+      runSpacing: Space.sm,
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            fontSize: FontSize.bodyLarge,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         if (onSide != null)
           PaboDeboTotal(

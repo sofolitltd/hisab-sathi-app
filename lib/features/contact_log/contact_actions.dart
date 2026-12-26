@@ -5,6 +5,7 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/contact_log/log_sheet.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 String contactLabel(ContactKind k) => switch (k) {
   ContactKind.call => 'কল',
@@ -15,11 +16,11 @@ String contactLabel(ContactKind k) => switch (k) {
 };
 
 IconData contactIcon(ContactKind k) => switch (k) {
-  ContactKind.call => Icons.call_rounded,
-  ContactKind.sms => Icons.sms_rounded,
-  ContactKind.visit => Icons.storefront_rounded,
-  ContactKind.note => Icons.sticky_note_2_rounded,
-  ContactKind.due => Icons.event_repeat_rounded,
+  ContactKind.call => AppIcons.call,
+  ContactKind.sms => AppIcons.sms,
+  ContactKind.visit => AppIcons.shop,
+  ContactKind.note => AppIcons.note,
+  ContactKind.due => AppIcons.recurring,
 };
 
 /// একাধিক নম্বর থাকলে কোনটায় — বেছে নিতে দেয়। বাতিল করলে null।
@@ -48,7 +49,7 @@ Future<String?> _pickPhone(BuildContext context, Customer c, IconData icon) {
 
 /// কল করে ইতিহাসে লেখে; পরে "কী বলল" যোগ করার সুযোগ দেয়।
 Future<void> callAndLog(BuildContext context, Customer c) async {
-  final phone = await _pickPhone(context, c, Icons.call_rounded);
+  final phone = await _pickPhone(context, c, AppIcons.call);
   if (phone == null || !context.mounted) return;
   await callPhone(context, phone);
   if (!context.mounted) return;
@@ -79,7 +80,7 @@ String dueSmsBody(Customer c) {
 
 /// মেসেজ অ্যাপ খুলে ইতিহাসে লেখে।
 Future<void> smsAndLog(BuildContext context, Customer c, [String? body]) async {
-  final phone = await _pickPhone(context, c, Icons.sms_rounded);
+  final phone = await _pickPhone(context, c, AppIcons.sms);
   if (phone == null || !context.mounted) return;
   await sendSms(context, phone, body ?? dueSmsBody(c));
   if (!context.mounted) return;

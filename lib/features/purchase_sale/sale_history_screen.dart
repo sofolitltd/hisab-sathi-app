@@ -8,6 +8,9 @@ import 'package:hisab_sathi/features/purchase_sale/sale_detail_sheet.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/speech_sheet.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
 import 'package:hisab_sathi/features/stats/widgets/period_range.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// আয়ের পুরো লিস্ট — উপরে সময়ভিত্তিক ফিল্টার (আজ/৭ দিন/মাস/বছর/সব সময়)।
 /// এডিট করার জন্য ট্যাপ করা যায়। মাইক বাটনে চাপলে বাছাই করা সময়ের মোট
@@ -47,11 +50,11 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
 
   Future<void> _speak() async {
     final list = _list ?? const [];
-    if (list.isEmpty) return toast(context, 'এই সময়ে কোনো আয় হয়নি');
+    if (list.isEmpty) return toast(context, 'এই সময়ে কোনো বিক্রয় হয়নি');
 
     final products = <String>{for (final s in list) s.productName}.toList();
     final parts = [
-      'মোট আয় ${taka(_totalSales)} টাকা।',
+      'মোট বিক্রয় ${taka(_totalSales)} টাকা।',
       if (_totalProfit != 0) 'লাভ ${taka(_totalProfit)} টাকা।',
       if (_totalDue > 0.009) 'বাকি আছে ${taka(_totalDue)} টাকা।',
       if (products.isNotEmpty) 'বিক্রি হয়েছে: ${products.join(', ')}।',
@@ -64,11 +67,11 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
     final list = _list;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('আয়ের বিস্তারিত'),
+        title: const Text('বিক্রয়ের তালিকা'),
         actions: [
           IconButton(
             tooltip: 'শুনুন',
-            icon: const Icon(Icons.volume_up_rounded),
+            icon: const Icon(AppIcons.speak),
             onPressed: _speak,
           ),
         ],
@@ -76,25 +79,30 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
       body: RefreshIndicator(
         onRefresh: () async => onLoad(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.lg,
+            Space.x2l,
+          ),
           children: [
             buildFilter(),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             if (list == null)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(child: CircularProgressIndicator()),
+                padding: EdgeInsets.symmetric(vertical: Space.x4l),
+                child: AppLoading(),
               )
             else ...[
               Row(
                 children: [
                   Expanded(
                     child: TotalCard(
-                      label: 'মোট আয়',
+                      label: 'মোট বিক্রয়',
                       value: taka(_totalSales),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                   Expanded(
                     child: TotalCard(
                       label: 'মোট লাভ',
@@ -102,7 +110,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
                       color: jomaColor,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                   Expanded(
                     child: TotalCard(
                       label: 'মোট বাকি',
@@ -112,16 +120,16 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.lg),
               if (list.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: Text('এই সময়ে কোনো আয় হয়নি')),
+                  padding: EdgeInsets.symmetric(vertical: Space.x2l),
+                  child: Center(child: Text('এই সময়ে কোনো বিক্রয় হয়নি')),
                 )
               else
                 for (final s in list)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: Space.sm),
                     child: Card(
                       clipBehavior: Clip.antiAlias,
                       margin: EdgeInsets.zero,
@@ -129,7 +137,7 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
                         title: Text(
                           s.productName,
                           style: const TextStyle(
-                            fontSize: 17,
+                            fontSize: FontSize.bodyLarge,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -146,12 +154,12 @@ class _SaleHistoryScreenState extends State<SaleHistoryScreen>
                                   : 'ক্ষতি ${taka(s.profit!)}',
                             if (s.due > 0.009) 'বাকি ${taka(s.due)}',
                           ].where((t) => t.isNotEmpty).join(' · '),
-                          style: const TextStyle(fontSize: 14),
+                          style: const TextStyle(fontSize: FontSize.small),
                         ),
                         trailing: Text(
                           taka(s.totalAmount),
                           style: const TextStyle(
-                            fontSize: 20,
+                            fontSize: FontSize.title,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

@@ -7,6 +7,8 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/features/stats/stats_period.dart';
 import 'package:hisab_sathi/features/stats/widgets/stats_section.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class MonthlyChart extends StatelessWidget {
   const MonthlyChart({super.key, required this.months, required this.ledger});
@@ -27,26 +29,33 @@ class MonthlyChart extends StatelessWidget {
       height: maxV <= 0 ? 2 : math.max(2, v / maxV * barMax),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xs),
+        ),
       ),
     );
 
     return StatsSection(
       title: 'গত ৬ মাস',
-      icon: Icons.bar_chart_rounded,
+      icon: AppIcons.chart,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0),
           child: Row(
             children: [
               _legend(bakiColor, LedgerText.of(ledger).added),
-              const SizedBox(width: 16),
+              const SizedBox(width: Space.lg),
               _legend(jomaColor, LedgerText.of(ledger).reduceTitle),
             ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
+          padding: const EdgeInsets.fromLTRB(
+            Space.sm,
+            Space.lg,
+            Space.sm,
+            Space.md,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -59,15 +68,15 @@ class MonthlyChart extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           bar(m.baki, bakiColor),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: Space.xs),
                           bar(m.joma, jomaColor),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: Space.sm),
                       Text(
                         DateFormat('MMM', 'bn').format(m.month),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FontSize.caption,
                           color: cs.onSurfaceVariant,
                         ),
                       ),
@@ -84,8 +93,8 @@ class MonthlyChart extends StatelessWidget {
   Widget _legend(Color c, String label) => Row(
     children: [
       CircleAvatar(radius: 5, backgroundColor: c),
-      const SizedBox(width: 6),
-      Text(label, style: const TextStyle(fontSize: 13)),
+      const SizedBox(width: Space.sm),
+      Text(label, style: const TextStyle(fontSize: FontSize.small)),
     ],
   );
 }

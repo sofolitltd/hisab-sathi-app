@@ -6,10 +6,13 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customers/customer_filters.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/customer_list.dart';
-import 'package:hisab_sathi/features/dashboard/widgets/hero_card.dart';
+import 'package:hisab_sathi/features/home/widgets/ledger_khata_card.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/info_card.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/recent_tile.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/section_title.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/features/sync/sync_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.onSeeAll});
@@ -39,7 +42,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _load() async {
-    final t = await _store.totalsBetween(today(), null);
+    final t = await _store.totalsBetween(today(), null, null, true);
     final recent = await _store.recentEntries(8);
     if (!mounted) return;
     setState(() {
@@ -84,38 +87,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
           body: SafeArea(
             bottom: false,
             child: RefreshIndicator(
-              onRefresh: _store.refresh,
+              onRefresh: SyncService.instance.pullToRefresh,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                padding: const EdgeInsets.fromLTRB(
+                  Space.lg,
+                  Space.md,
+                  Space.lg,
+                  Space.fabClearance,
+                ),
                 children: [
-                  Builder(
-                    builder: (context) {
-                      final (overduePabo, overdueDebo) = paboDebo(
-                        due.where(
-                          (c) => dueStatus(c.dueDate) == DueStatus.overdue,
-                        ),
-                      );
-                      return HeroCard(
-                        pabo: _store.totalOf(Ledger.pabo),
-                        debo: _store.totalOf(Ledger.debo),
-                        overduePabo: overduePabo,
-                        overdueDebo: overdueDebo,
-                        gotToday: _gotToday,
-                        gaveToday: _gaveToday,
-                      );
-                    },
+                  // হোমের দেনা-পাওনা কার্ডের হুবহু এক — সংখ্যা, নোট, বাটন।
+                  LedgerKhataCard(
+                    title: 'সব মিলিয়ে',
+                    gotToday: _gotToday,
+                    gaveToday: _gaveToday,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: Space.x2l),
                   SectionTitle(
                     title: 'আজ এগুলো দেখুন',
                     customers: collectNow,
                     side: _todaySide,
                     onSide: (s) => setState(() => _todaySide = s),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                   if (todayShown.isEmpty)
                     InfoCard(
-                      icon: Icons.task_alt_rounded,
+                      icon: AppIcons.allClear,
                       text: _store.customers.isEmpty
                           ? LedgerText.pabo.emptyHint
                           : 'আজ কোনো তারিখ নেই',
@@ -128,21 +125,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Text('আরও ${bn(todayShown.length - 6)} জন দেখুন'),
                     ),
                   if (upcoming.isNotEmpty) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: Space.x2l),
                     SectionTitle(
                       title: 'সামনের ৩ দিনে',
                       customers: upcoming,
                       side: _soonSide,
                       onSide: (s) => setState(() => _soonSide = s),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.sm),
                     if (soonShown.isNotEmpty)
                       DueCustomerList(customers: soonShown.take(5).toList()),
                   ],
                   if (_recent.isNotEmpty) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: Space.x2l),
                     const SectionTitle(title: 'সাম্প্রতিক লেনদেন'),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.sm),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: Column(

@@ -11,6 +11,7 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/statement/statement_image.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// কাস্টমারের হিসাবের ছবি বানিয়ে আগে দেখায়, তারপর শেয়ার (WhatsApp ইত্যাদি)।
 Future<void> shareStatement(BuildContext context, Customer c) async {
@@ -88,7 +89,7 @@ class _StatementPreviewState extends State<_StatementPreview> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton.icon(
             onPressed: _sharing ? null : _share,
-            icon: const Icon(Icons.share_rounded),
+            icon: const Icon(AppIcons.share),
             label: const Text('শেয়ার করুন'),
           ),
         ),

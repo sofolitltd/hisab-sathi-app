@@ -6,6 +6,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/notifications/notifier.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/entries/due_reminder.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class ReminderSheet extends StatefulWidget {
   const ReminderSheet({super.key, required this.customer});
@@ -52,18 +54,21 @@ class _ReminderSheetState extends State<ReminderSheet> {
   Widget build(BuildContext context) {
     final quick = [('আগামীকাল', 1), ('৩ দিন পর', 3), ('৭ দিন পর', 7)];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
             'রিমাইন্ডার / টাকা দেওয়ার তারিখ',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: FontSize.title,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Space.lg),
           Wrap(
-            spacing: 8,
+            spacing: Space.sm,
             children: [
               for (final (label, days) in quick)
                 ChoiceChip(
@@ -74,10 +79,10 @@ class _ReminderSheetState extends State<ReminderSheet> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_rounded),
+            leading: const Icon(AppIcons.date),
             title: Text(fmtDate(_due)),
             subtitle: Text(
               LedgerText.of(widget.customer.direction).whenAsk
@@ -96,7 +101,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.schedule_rounded),
+            leading: const Icon(AppIcons.time),
             title: Text(fmtTime(_time.hour, _time.minute)),
             subtitle: const Text('কখন মনে করাবে'),
             trailing: const Text('বদলান'),
@@ -105,10 +110,10 @@ class _ReminderSheetState extends State<ReminderSheet> {
               if (t != null) setState(() => _time = t);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           FilledButton.icon(
             onPressed: _save,
-            icon: const Icon(Icons.notifications_active_rounded),
+            icon: const Icon(AppIcons.reminder),
             label: const Text('রিমাইন্ডার সেট করুন'),
           ),
           if (widget.customer.reminderAt != null)

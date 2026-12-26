@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// ছবির বর্গাকার অংশ বাছাই — আঙুলে সরানো ও পিঞ্চ করে বড়-ছোট করা যায়।
 /// গোল দাগটা অ্যাভাটারে যতটুকু দেখা যাবে তা দেখায়। ফেরত দেয় মূল ছবির
@@ -128,7 +130,7 @@ class _CropScreenState extends State<_CropScreen> {
         actions: [
           IconButton(
             tooltip: 'আগের মতো',
-            icon: const Icon(Icons.fit_screen_rounded),
+            icon: const Icon(AppIcons.fitScreen),
             onPressed: _reset,
           ),
         ],
@@ -167,7 +169,12 @@ class _CropScreenState extends State<_CropScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.sm,
+            Space.lg,
+            Space.md,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -180,7 +187,7 @@ class _CropScreenState extends State<_CropScreen> {
                   child: const Text('বাতিল'),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: FilledButton(
                   onPressed: _done,

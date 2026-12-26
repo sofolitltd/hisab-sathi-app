@@ -5,6 +5,7 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_navigation.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class DueCustomerList extends StatelessWidget {
   const DueCustomerList({super.key, required this.customers});
@@ -33,7 +34,7 @@ class DueCustomerList extends StatelessWidget {
 
   Widget _row(BuildContext context, Customer c) => ListTile(
     onTap: () => openCustomer(context, c.id),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+    contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
     leading: NameAvatar(c, radius: 20),
     title: Text(
       c.name,
@@ -49,11 +50,14 @@ class DueCustomerList extends StatelessWidget {
             lastBakiLabel(c),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: FontSize.small),
           ),
         Text(
           dueLabel(c.dueDate!, c.direction),
-          style: TextStyle(color: dueColor(context, c.dueDate), fontSize: 13),
+          style: TextStyle(
+            color: dueColor(context, c.dueDate),
+            fontSize: FontSize.small,
+          ),
         ),
       ],
     ),
@@ -65,14 +69,14 @@ class DueCustomerList extends StatelessWidget {
           taka(c.balance),
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            fontSize: 15,
+            fontSize: FontSize.body,
             color: ledgerAccent(c.direction, Theme.of(context).brightness),
           ),
         ),
         Text(
           c.direction == Ledger.debo ? 'দেব' : 'পাব',
           style: TextStyle(
-            fontSize: 12,
+            fontSize: FontSize.caption,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

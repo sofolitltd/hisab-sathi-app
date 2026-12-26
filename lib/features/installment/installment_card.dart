@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/installment/plan_labels.dart';
 import 'package:hisab_sathi/features/installment/plan_sheet.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// কাস্টমার পাতায় কিস্তির অবস্থা — না থাকলে শুরু করার বাটন।
 class InstallmentCard extends StatelessWidget {
@@ -26,18 +28,14 @@ class InstallmentCard extends StatelessWidget {
           onTap: () => showPlanSheet(context, c),
           leading: CircleAvatar(
             backgroundColor: cs.primary.withValues(alpha: .1),
-            child: Icon(
-              Icons.event_repeat_rounded,
-              color: cs.primary,
-              size: 20,
-            ),
+            child: Icon(AppIcons.recurring, color: cs.primary, size: 20),
           ),
           title: Text(
             'কিস্তিতে ${planVerb(c.direction)} করুন',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           subtitle: const Text('ছোট ছোট কিস্তিতে দেওয়া সহজ হয়'),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: const Icon(AppIcons.chevronRight),
         ),
       );
     }
@@ -48,45 +46,49 @@ class InstallmentCard extends StatelessWidget {
       child: InkWell(
         onTap: () => showPlanSheet(context, c),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.sm,
+            Space.lg,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(Icons.event_repeat_rounded, color: cs.primary, size: 20),
-                  const SizedBox(width: 8),
+                  Icon(AppIcons.recurring, color: cs.primary, size: 20),
+                  const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
                       'কিস্তি: ${taka(plan.amount)} ${planEveryLabel(plan.every)}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                    color: cs.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
+                  Icon(AppIcons.edit, size: 18, color: cs.onSurfaceVariant),
+                  const SizedBox(width: Space.sm),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: Space.sm),
                 child: LinearProgressIndicator(
                   value: (s.paid / plan.total).clamp(0, 1),
                   minHeight: 8,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   color: done ? jomaColor : cs.primary,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: Space.sm),
               Text(
                 '${bn(s.paidCount)}/${bn(plan.count)} কিস্তি দেওয়া • '
                 '${taka(s.paid)} / ${taka(plan.total)}',
-                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: FontSize.small,
+                  color: cs.onSurfaceVariant,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               if (done)
                 Text(
                   'সব কিস্তি দেওয়া হয়েছে ✓',

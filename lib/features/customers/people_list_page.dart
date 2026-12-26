@@ -6,6 +6,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customers/audio_list_sheet.dart';
 import 'package:hisab_sathi/features/customers/widgets/customer_card.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// পাওনা বা দেনার একটা অংশে কারা আছে (সবাই, মেয়াদ পার, আজ, …) — হোম,
 /// রিপোর্ট আর প্রোফাইল সব জায়গা থেকে এই একই পাতা খোলে।
@@ -63,7 +65,7 @@ class PeopleListPage extends StatelessWidget {
                   '${LedgerText.of(ledger).name} • ${bn(list.length)} জন • '
                   '${taka(total)}',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FontSize.caption,
                     fontWeight: FontWeight.w500,
                     color: ledgerAccent(ledger, Theme.of(context).brightness),
                   ),
@@ -73,7 +75,7 @@ class PeopleListPage extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: 'তালিকা শুনুন',
-                icon: const Icon(Icons.volume_up_rounded),
+                icon: const Icon(AppIcons.speak),
                 onPressed: list.isEmpty
                     ? null
                     : () => showAudioListSheet(context, list),
@@ -88,9 +90,14 @@ class PeopleListPage extends StatelessWidget {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    Space.sm,
+                    Space.lg,
+                    Space.x2l,
+                  ),
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
                   itemBuilder: (_, i) => CustomerCard(customer: list[i]),
                 ),
         );

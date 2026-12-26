@@ -7,6 +7,8 @@ import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
 import 'package:hisab_sathi/features/stats/widgets/period_range.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// রাতের রিক্যাপ/সারাংশ নোটিফিকেশনে ট্যাপ করলে খোলে — পাওনা-দেনা আর
 /// বিক্রয়-ক্রয়-ব্যয়ের হিসাব একসাথে। বাকি সব রিপোর্ট পেজের মতোই উপরে
@@ -66,24 +68,27 @@ class _DailyReportScreenState extends State<DailyReportScreen>
       body: RefreshIndicator(
         onRefresh: () async => onLoad(),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           children: [
             buildFilter(),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             if (ledgerTotals == null || trade == null || expense == null)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(child: CircularProgressIndicator()),
+                padding: EdgeInsets.symmetric(vertical: Space.x4l),
+                child: AppLoading(),
               )
             else ...[
               const Text(
                 'পাওনা-দেনার হিসাব',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: FontSize.body,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(Space.lg),
                   child: Builder(
                     builder: (context) {
                       final lines = <String>[
@@ -100,7 +105,9 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                               children: [
                                 for (final l in lines)
                                   Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
+                                    padding: const EdgeInsets.only(
+                                      bottom: Space.xs,
+                                    ),
                                     child: Text(l),
                                   ),
                               ],
@@ -109,15 +116,15 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.xl),
               Text(
                 shop ? 'ব্যবসার সারাংশ' : 'আয়-ব্যয়ের সারাংশ',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 16,
+                  fontSize: FontSize.body,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               if (!shop)
                 Row(
                   children: [
@@ -128,7 +135,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                         color: saleColor,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: TotalCard(
                         label: 'ব্যয়',
@@ -136,7 +143,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                         color: expenseColor,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: TotalCard(
                         label: _income - expense < 0 ? 'ঘাটতি' : 'হাতে থাকল',
@@ -155,7 +162,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                     value: taka(_income),
                     color: saleColor,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                 ],
                 Row(
                   children: [
@@ -165,7 +172,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                         value: taka(trade.sales),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: TotalCard(
                         label: 'ক্রয়',
@@ -175,7 +182,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 Row(
                   children: [
                     Expanded(
@@ -185,7 +192,7 @@ class _DailyReportScreenState extends State<DailyReportScreen>
                         color: expenseColor,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: TotalCard(
                         label: 'লাভ',

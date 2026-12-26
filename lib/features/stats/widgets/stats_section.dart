@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/contact_log/contact_log.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class StatsSection extends StatelessWidget {
   const StatsSection({
@@ -27,7 +29,7 @@ class StatsSection extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -72,14 +74,14 @@ class StatsCustomerRow extends StatelessWidget {
               title: Text(
                 c.name,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: FontSize.bodyLarge,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               trailing: Text(
                 taka(c.balance),
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: FontSize.body,
                   fontWeight: FontWeight.w700,
                   color: bakiColor,
                 ),
@@ -89,7 +91,7 @@ class StatsCustomerRow extends StatelessWidget {
             for (final p in c.phones)
               ListTile(
                 leading: Icon(
-                  Icons.call_rounded,
+                  AppIcons.call,
                   color: Theme.of(ctx).colorScheme.primary,
                 ),
                 title: const Text('কল করুন'),
@@ -97,7 +99,7 @@ class StatsCustomerRow extends StatelessWidget {
                 onTap: () => Navigator.pop(ctx, p),
               ),
             ListTile(
-              leading: const Icon(Icons.receipt_long_rounded),
+              leading: const Icon(AppIcons.transactions),
               title: const Text('বিস্তারিত দেখুন'),
               onTap: () => Navigator.pop(ctx, ''),
             ),

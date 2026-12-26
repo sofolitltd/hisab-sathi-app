@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:hisab_sathi/core/photo/photo.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
 import 'package:hisab_sathi/features/profile/widgets/profile_avatar.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class EditProfileSheet extends StatefulWidget {
   const EditProfileSheet(this.acc, {super.key});
@@ -32,18 +34,18 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_rounded),
+              leading: const Icon(AppIcons.camera),
               title: const Text('ক্যামেরা'),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded),
+              leading: const Icon(AppIcons.gallery),
               title: const Text('গ্যালারি'),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
             if (_photo.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.delete_outline_rounded),
+                leading: const Icon(AppIcons.delete),
                 title: const Text('ছবি মুছুন'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -79,10 +81,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     final preview = widget.acc.copyWith(name: _name.text, photo: _photo);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        Space.xl,
         0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
+        Space.xl,
+        Space.xl + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -93,7 +95,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               'প্রোফাইল এডিট',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Center(
               child: GestureDetector(
                 onTap: _pick,
@@ -107,7 +109,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                         radius: 15,
                         backgroundColor: Theme.of(context).colorScheme.primary,
                         child: const Icon(
-                          Icons.camera_alt_rounded,
+                          AppIcons.camera,
                           size: 16,
                           color: Colors.white,
                         ),
@@ -117,23 +119,23 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'আপনার নাম',
-                prefixIcon: Icon(Icons.person_rounded),
+                prefixIcon: Icon(AppIcons.person),
               ),
             ),
             if (_err != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Text(
                 _err!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             FilledButton(onPressed: _save, child: const Text('সেভ করুন')),
           ],
         ),

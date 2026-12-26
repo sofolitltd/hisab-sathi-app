@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class InfoCard extends StatelessWidget {
   const InfoCard({super.key, required this.icon, required this.text});
@@ -10,11 +11,11 @@ class InfoCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(Space.xl),
         child: Row(
           children: [
             Icon(icon, color: cs.primary),
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.md),
             Expanded(
               child: Text(text, style: TextStyle(color: cs.onSurfaceVariant)),
             ),

@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/voice/voice.dart';
 import 'package:hisab_sathi/features/contact_log/contact_actions.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// কী বলল — এক চাপে নোটে বসানোর জন্য।
 const _quickTags = [
@@ -105,25 +107,28 @@ class _LogSheetState extends State<LogSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               widget.log == null ? 'যোগাযোগ লিখুন' : 'যোগাযোগ এডিট',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: FontSize.title,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             Text(
               widget.customer.name,
               style: TextStyle(color: cs.onSurfaceVariant),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text('কীভাবে', style: label),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               children: [
                 for (final k in ContactKind.values)
                   if (k != ContactKind.due || _kind == k)
@@ -135,12 +140,12 @@ class _LogSheetState extends State<LogSheet> {
                     ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text('কী বলল', style: label),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               children: [
                 for (final tag in _quickTags)
                   FilterChip(
@@ -150,7 +155,7 @@ class _LogSheetState extends State<LogSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             TextField(
               controller: _note,
               minLines: 1,
@@ -158,7 +163,7 @@ class _LogSheetState extends State<LogSheet> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 hintText: 'নোট (ঐচ্ছিক)',
-                prefixIcon: const Icon(Icons.notes_rounded),
+                prefixIcon: const Icon(AppIcons.note),
                 suffixIcon: MicButton(
                   onFinal: (t) => setState(
                     () => _note.text = [
@@ -170,15 +175,15 @@ class _LogSheetState extends State<LogSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
+              leading: const Icon(AppIcons.date),
               title: Text(fmtDateTime(_at)),
               trailing: const Text('বদলান'),
               onTap: _pickAt,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 if (widget.log != null) ...[
@@ -189,16 +194,16 @@ class _LogSheetState extends State<LogSheet> {
                         side: BorderSide(color: cs.error),
                       ),
                       onPressed: _delete,
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon: const Icon(AppIcons.delete),
                       label: const Text('মুছুন'),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Space.md),
                 ],
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: _save,
-                    icon: const Icon(Icons.check_rounded),
+                    icon: const Icon(AppIcons.check),
                     label: const Text('সেভ করুন'),
                   ),
                 ),

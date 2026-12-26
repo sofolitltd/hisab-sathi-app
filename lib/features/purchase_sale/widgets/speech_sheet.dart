@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/voice/voice.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// সারাংশ শোনানোর সময় কোন লাইনটা পড়ছে, তার visual indication — লাইনে
 /// লাইনে হাইলাইট করে পড়ে, থামানো/আবার চালানো যায়। কাস্টমার লিস্টের
@@ -82,13 +84,13 @@ class _SpeechSheetState extends State<_SpeechSheet> {
     final cs = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < widget.lines.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: Space.sm),
                 child: Text(
                   widget.lines[i],
                   textAlign: TextAlign.center,
@@ -103,15 +105,13 @@ class _SpeechSheetState extends State<_SpeechSheet> {
                   ),
                 ),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             IconButton.filled(
               tooltip: _playing ? 'থামান' : 'শুনুন',
               iconSize: 40,
               style: IconButton.styleFrom(fixedSize: const Size(68, 68)),
               onPressed: _playing ? _pause : _play,
-              icon: Icon(
-                _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              ),
+              icon: Icon(_playing ? AppIcons.pause : AppIcons.play),
             ),
           ],
         ),

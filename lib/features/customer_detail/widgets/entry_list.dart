@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/features/customer_detail/widgets/entry_tile.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// একজনের লেনদেনের তালিকা — লোড হচ্ছে, ফাঁকা, বা কার্ডে সাজানো এন্ট্রি।
 class EntryList extends StatelessWidget {
@@ -24,13 +26,13 @@ class EntryList extends StatelessWidget {
     final list = entries;
     if (list == null) {
       return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.all(Space.x2l),
+        child: AppLoading(),
       );
     }
     if (list.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(Space.x2l),
         child: Center(
           child: Text(
             'এখনো কোনো লেনদেন নেই',
@@ -58,11 +60,14 @@ class EntryList extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: Space.sm),
           child: Text(
             'এডিট বা মুছতে এন্ট্রিতে চাপুন',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: FontSize.caption,
+              color: cs.onSurfaceVariant,
+            ),
           ),
         ),
       ],

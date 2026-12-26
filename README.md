@@ -15,6 +15,27 @@
 - ফোন নাম্বার + ৫ ডিজিটের PIN লগইন
 - অফলাইনে চলে; ইন্টারনেট থাকলে সার্ভারে ব্যাকআপ ও সিঙ্ক
 
+## ফন্ট (বিল্ডের আগে একবার)
+অ্যাপের ফন্ট **Li Ador Noirrit** ([lipighor.com](https://lipighor.com))। এর লাইসেন্সে
+ফন্ট ফাইল আপলোড/বিতরণ নিষেধ, তাই ফাইলগুলো গিটে নেই। নিজের ডাউনলোড করা কপি থেকে:
+```bash
+S=~/Downloads/LiAdorNoirritMultiweight/Unicode
+for w in Light Regular SemiBold Bold; do
+  cp "$S/Li Ador Noirrit $w.ttf" assets/fonts/LiAdorNoirrit-$w.ttf
+done
+```
+আইকন Phosphor Icons (MIT) — ফন্ট [assets/fonts/phosphor](assets/fonts/phosphor)-এ গিটেই আছে।
+
+## ডিজাইন সিস্টেম
+Material 3 Expressive। আইকন শুধু [AppIcons](lib/core/design/app_icons.dart) থেকে, মাপ
+(লেখার আকার, কোণার বাঁক, ফাঁকা) [tokens.dart](lib/core/design/tokens.dart) থেকে, সাধারণ
+উইজেট [components.dart](lib/core/design/components.dart)-এ, থিম
+[theme.dart](lib/core/theme/theme.dart)-এ। স্ক্রিনে `Icons.…`, `fontSize: 13`,
+`BorderRadius.circular(14)`, `EdgeInsets.all(16)` বা `SizedBox(height: 8)` লিখলে
+`flutter test` ফেল করবে। ডায়ালগের বাটন `DialogButtons` দিয়ে (আসল কাজ ওপরে, বড় "বাতিল"
+নিচে), টাকার ঘরে অন্য ঘরের মতোই শুধু আইকন (`AppIcons.amount`, ভেতরে আলাদা ৳ নয়), লেখা `amountTextStyle` (অন্য ঘরের সমান মাপ)
+([design_system_test.dart](test/design_system_test.dart))।
+
 ## চালানো
 ```bash
 make run-e-l  # এমুলেটরে, লোকাল সার্ভার দিয়ে (http://10.0.2.2:8080)

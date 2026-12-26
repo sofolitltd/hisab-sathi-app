@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// পাওনা আর দেনা আলাদা রঙের ছোট বোতাম; শূন্যটা বাদ যায়। চাপলে শুধু সেই
 /// দিক বাছাই হয়, আবার চাপলে সবাই। জায়গা কম হলে নিচের লাইনে নামে।
@@ -19,8 +21,8 @@ class PaboDeboTotal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    runSpacing: 6,
+    spacing: Space.sm,
+    runSpacing: Space.sm,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       if (pabo > 0) _chip(context, Ledger.pabo, pabo),
@@ -44,13 +46,16 @@ class PaboDeboTotal extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: () => onSelect(on ? null : l),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.md,
+              vertical: Space.xs,
+            ),
             child: Text(
               '${LedgerText.of(l).name} ${taka(amount)}',
               style: TextStyle(
                 color: color,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
+                fontSize: FontSize.small,
               ),
             ),
           ),
@@ -72,12 +77,8 @@ class PaboDeboTotal extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: () => onSelect(null),
           child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Icon(
-              Icons.close_rounded,
-              size: 18,
-              color: cs.onSurfaceVariant,
-            ),
+            padding: const EdgeInsets.all(Space.xs),
+            child: Icon(AppIcons.close, size: 18, color: cs.onSurfaceVariant),
           ),
         ),
       ),

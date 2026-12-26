@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// ৫ ডিজিটের PIN-এর সাধারণ ইনপুট ফিল্ড: সংখ্যার কীপ্যাড খোলে,
 /// শুধু ডিজিট নেয়, আর ৫টির বেশি লেখা যায় না। [onCompleted] ৫টি পূর্ণ হলে চলে।
@@ -48,11 +49,9 @@ class _PinFieldState extends State<PinField> {
       decoration: InputDecoration(
         labelText: widget.label,
         counterText: '',
-        prefixIcon: const Icon(Icons.lock_rounded),
+        prefixIcon: const Icon(AppIcons.lock),
         suffixIcon: IconButton(
-          icon: Icon(
-            _hide ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-          ),
+          icon: Icon(_hide ? AppIcons.show : AppIcons.hide),
           onPressed: () => setState(() => _hide = !_hide),
         ),
       ),

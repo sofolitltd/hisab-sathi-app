@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:hisab_sathi/core/voice/voice.dart';
+import 'package:hisab_sathi/core/design/components.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// বড় টাকার ঘর — বাংলা/ইংরেজি অঙ্ক, আর মাইকে বলে লেখা।
 class AmountField extends StatelessWidget {
@@ -24,26 +26,10 @@ class AmountField extends StatelessWidget {
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
       ],
-      style: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: accent,
-      ),
+      style: amountTextStyle(accent),
       decoration: InputDecoration(
         hintText: 'টাকার পরিমাণ',
-        hintStyle: const TextStyle(fontSize: 20),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 16, right: 8),
-          child: Text(
-            '৳',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: accent,
-            ),
-          ),
-        ),
-        prefixIconConstraints: const BoxConstraints(),
+        prefixIcon: const Icon(AppIcons.amount),
         suffixIcon: MicButton(
           color: accent,
           onText: (t) {

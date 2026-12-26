@@ -6,6 +6,8 @@ import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/voice/voice.dart';
 import 'package:hisab_sathi/features/customers/customer_picker.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নাম লিখলে আগের কাস্টমারের সাজেশন; তালিকা থেকে বাছাই ও মাইকে বলা যায়।
 class EntryNameField extends StatefulWidget {
@@ -60,7 +62,7 @@ class _EntryNameFieldState extends State<EntryNameField> {
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: const Icon(Icons.person_outline_rounded),
+            prefixIcon: const Icon(AppIcons.person),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -71,13 +73,13 @@ class _EntryNameFieldState extends State<EntryNameField> {
                       ? const SizedBox.shrink()
                       : IconButton(
                           tooltip: 'মুছুন',
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(AppIcons.close),
                           onPressed: controller.clear,
                         ),
                 ),
                 IconButton(
                   tooltip: 'তালিকা থেকে বাছাই',
-                  icon: const Icon(Icons.people_alt_outlined),
+                  icon: const Icon(AppIcons.people),
                   onPressed: () async {
                     final c = await pickCustomer(context);
                     if (c != null) widget.onSelected(c);
@@ -93,7 +95,7 @@ class _EntryNameFieldState extends State<EntryNameField> {
         alignment: Alignment.topLeft,
         child: Material(
           elevation: 4,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: 260,
@@ -105,7 +107,7 @@ class _EntryNameFieldState extends State<EntryNameField> {
               children: [
                 for (final c in options)
                   ListTile(
-                    leading: const Icon(Icons.person_rounded),
+                    leading: const Icon(AppIcons.person),
                     title: Text(c.name),
                     subtitle: Text(
                       c.hasDue

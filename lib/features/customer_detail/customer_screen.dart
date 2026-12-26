@@ -17,6 +17,8 @@ import 'package:hisab_sathi/features/customer_detail/widgets/quick_action.dart';
 import 'package:hisab_sathi/features/entries/entry_sheet.dart';
 import 'package:hisab_sathi/features/installment/installment.dart';
 import 'package:hisab_sathi/features/statement/statement_share.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({super.key, required this.id});
@@ -67,13 +69,13 @@ class _CustomerScreenState extends State<CustomerScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.edit_outlined),
+              leading: const Icon(AppIcons.edit),
               title: const Text('এডিট করুন'),
               onTap: () => Navigator.pop(ctx, 'edit'),
             ),
             ListTile(
               leading: Icon(
-                Icons.delete_outline_rounded,
+                AppIcons.delete,
                 color: Theme.of(ctx).colorScheme.error,
               ),
               title: Text(
@@ -162,7 +164,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                 Text(
                   '${LedgerText.of(c.direction).name} খাতা • ${LedgerText.of(c.direction).party}',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FontSize.caption,
                     fontWeight: FontWeight.w500,
                     color: cs.primary,
                   ),
@@ -172,12 +174,12 @@ class _CustomerScreenState extends State<CustomerScreen> {
             actions: [
               IconButton(
                 tooltip: 'হিসাবের ছবি শেয়ার',
-                icon: const Icon(Icons.share_rounded),
+                icon: const Icon(AppIcons.share),
                 onPressed: () => shareStatement(context, c),
               ),
               IconButton(
                 tooltip: 'শুনুন',
-                icon: const Icon(Icons.volume_up_rounded),
+                icon: const Icon(AppIcons.speak),
                 onPressed: () => Voice.instance.say(context, customerSpeech(c)),
               ),
               PopupMenuButton<String>(
@@ -189,14 +191,14 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   PopupMenuItem(
                     value: 'edit',
                     child: ListTile(
-                      leading: Icon(Icons.edit_outlined),
+                      leading: Icon(AppIcons.edit),
                       title: Text('তথ্য এডিট'),
                     ),
                   ),
                   PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
-                      leading: Icon(Icons.delete_outline),
+                      leading: Icon(AppIcons.delete),
                       title: Text('মুছে ফেলুন'),
                     ),
                   ),
@@ -205,51 +207,56 @@ class _CustomerScreenState extends State<CustomerScreen> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.xs,
+              Space.lg,
+              Space.x2l,
+            ),
             children: [
               BalanceCard(customer: c, onReminder: () => _reminder(c)),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
               if (c.plan != null || c.hasDue) ...[
                 InstallmentCard(customer: c),
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
               ],
               Row(
                 children: [
                   QuickAction(
-                    icon: Icons.call_rounded,
+                    icon: AppIcons.call,
                     label: 'কল',
                     onTap: c.phone.isEmpty ? null : () => _call(c),
                   ),
                   // তাগাদা SMS শুধু পাওনা খাতায় — নিজের দেনার জন্য না
                   if (c.direction == Ledger.pabo) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.sm),
                     QuickAction(
-                      icon: Icons.sms_outlined,
+                      icon: AppIcons.sms,
                       label: 'তাগাদা SMS',
                       onTap: c.phone.isEmpty || !c.hasDue
                           ? null
                           : () => _sms(c),
                     ),
                   ],
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                   QuickAction(
-                    icon: Icons.alarm_rounded,
+                    icon: AppIcons.alarm,
                     label: 'রিমাইন্ডার',
                     onTap: c.hasDue ? () => _reminder(c) : null,
                   ),
                 ],
               ),
               if (c.phone.isEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 TextButton.icon(
                   onPressed: () => showCustomerForm(context, customer: c),
-                  icon: const Icon(Icons.add_call),
+                  icon: const Icon(AppIcons.addCall),
                   label: const Text('মোবাইল নম্বর যোগ করুন'),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
               ContactHistoryTile(customer: c),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.xl),
               Text(
                 'লেনদেনের হিসাব',
                 style: TextStyle(
@@ -257,7 +264,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   color: cs.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               EntryList(
                 entries: _entries,
                 text: LedgerText.of(c.direction),

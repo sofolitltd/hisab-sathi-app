@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/ledger.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class CustomersEmptyState extends StatelessWidget {
   const CustomersEmptyState({
@@ -14,30 +16,25 @@ class CustomersEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final (icon, title, sub) = isSearch
-        ? (
-            Icons.search_off_rounded,
-            'কাউকে পাওয়া যায়নি',
-            'অন্য নাম দিয়ে খুঁজুন',
-          )
+        ? (AppIcons.searchOff, 'কাউকে পাওয়া যায়নি', 'অন্য নাম দিয়ে খুঁজুন')
         : noCustomers
-        ? (Icons.menu_book_rounded, 'খাতা এখনো খালি', LedgerText.pabo.emptyHint)
-        : (
-            Icons.check_circle_outline_rounded,
-            'এখানে কেউ নেই',
-            'এই তালিকায় কেউ নেই',
-          );
+        ? (AppIcons.khata, 'খাতা এখনো খালি', LedgerText.pabo.emptyHint)
+        : (AppIcons.allClear, 'এখানে কেউ নেই', 'এই তালিকায় কেউ নেই');
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(Space.x3l),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, size: 64, color: cs.primary.withValues(alpha: .5)),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           Text(
             title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: FontSize.bodyLarge,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.sm),
           Text(
             sub,
             textAlign: TextAlign.center,

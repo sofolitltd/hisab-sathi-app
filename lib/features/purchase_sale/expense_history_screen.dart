@@ -7,6 +7,9 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/purchase_sale/expense_detail_sheet.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
 import 'package:hisab_sathi/features/stats/widgets/period_range.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// ব্যয়ের পুরো লিস্ট — উপরে সময়ভিত্তিক ফিল্টার (আজ/৭ দিন/মাস/বছর/সব সময়)।
 /// এডিট/মোছার জন্য যেকোনো আইটেমে ট্যাপ করা যায়।
@@ -61,39 +64,44 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen>
       body: RefreshIndicator(
         onRefresh: () async => onLoad(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.lg,
+            Space.x2l,
+          ),
           children: [
             buildFilter(),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             if (list == null || total == null)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(child: CircularProgressIndicator()),
+                padding: EdgeInsets.symmetric(vertical: Space.x4l),
+                child: AppLoading(),
               )
             else ...[
               TotalCard(label: 'মোট $word', value: taka(total), color: color),
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.lg),
               if (list.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  padding: const EdgeInsets.symmetric(vertical: Space.x2l),
                   child: Center(child: Text('এই সময়ে কোনো $word যুক্ত হয়নি')),
                 )
               else
                 for (final e in list)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: Space.sm),
                     child: Card(
                       clipBehavior: Clip.antiAlias,
                       margin: EdgeInsets.zero,
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: color.withValues(alpha: .12),
-                          child: Icon(Icons.sell_outlined, color: color),
+                          child: Icon(AppIcons.category, color: color),
                         ),
                         title: Text(
                           e.category,
                           style: const TextStyle(
-                            fontSize: 17,
+                            fontSize: FontSize.bodyLarge,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

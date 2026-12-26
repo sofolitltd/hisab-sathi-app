@@ -4,6 +4,9 @@ import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/purchase_sale/product_form_sheet.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// প্রোডাক্ট লিস্ট থেকে বাছাই — না থাকলে এখান থেকেই নতুন বানানো যায়।
 Future<Product?> pickProduct(BuildContext context) =>
@@ -61,13 +64,18 @@ class _ProductPickerState extends State<_ProductPicker> {
           'এই প্রোডাক্টের পুরনো আয়/ব্যয়ের ইতিহাস থেকে যাবে।',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('বাতিল'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('মুছুন'),
+          DialogButtons(
+            children: [
+              FilledButton(
+                style: dangerButtonStyle(ctx),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('মুছুন'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('বাতিল'),
+              ),
+            ],
           ),
         ],
       ),
@@ -87,7 +95,12 @@ class _ProductPickerState extends State<_ProductPicker> {
       maxChildSize: .9,
       expand: false,
       builder: (context, scrollController) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.xs,
+          Space.lg,
+          Space.lg,
+        ),
         child: Column(
           children: [
             Row(
@@ -100,7 +113,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                 ),
                 TextButton.icon(
                   onPressed: _addNew,
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(AppIcons.add),
                   label: const Text('নতুন'),
                 ),
               ],
@@ -110,10 +123,10 @@ class _ProductPickerState extends State<_ProductPicker> {
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'প্রোডাক্ট খুঁজুন',
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: Icon(AppIcons.search),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Expanded(
               child: list.isEmpty
                   ? const Center(child: Text('কোনো প্রোডাক্ট নেই'))
@@ -123,7 +136,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                       itemBuilder: (context, i) {
                         final p = list[i];
                         return ListTile(
-                          leading: const Icon(Icons.inventory_2_outlined),
+                          leading: const Icon(AppIcons.product),
                           title: Text(p.name),
                           subtitle: Text(
                             'কেনা ${taka(p.buyPrice)} · বিক্রি ${taka(p.sellPrice)}',
@@ -134,12 +147,12 @@ class _ProductPickerState extends State<_ProductPicker> {
                             children: [
                               IconButton(
                                 tooltip: 'এডিট',
-                                icon: const Icon(Icons.edit_outlined),
+                                icon: const Icon(AppIcons.edit),
                                 onPressed: () => _edit(p),
                               ),
                               IconButton(
                                 tooltip: 'মুছুন',
-                                icon: const Icon(Icons.delete_outline_rounded),
+                                icon: const Icon(AppIcons.delete),
                                 onPressed: () => _confirmDelete(p),
                               ),
                             ],

@@ -7,6 +7,8 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/voice/voice.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
 import 'package:hisab_sathi/features/customers/customer_picker.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নতুন বাকির শিটের মতো: মাইক, তালিকা থেকে বাছাই, আর লিখতে লিখতে আগের
 /// একই রকম নাম দেখায় — যাতে একই মানুষ দুবার না বানানো হয়।
@@ -49,7 +51,7 @@ class CustomerNameField extends StatelessWidget {
       textCapitalization: TextCapitalization.words,
       decoration: InputDecoration(
         hintText: 'নাম',
-        prefixIcon: const Icon(Icons.person_outline_rounded),
+        prefixIcon: const Icon(AppIcons.person),
         suffixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -59,14 +61,14 @@ class CustomerNameField extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : IconButton(
                       tooltip: 'মুছুন',
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(AppIcons.close),
                       onPressed: field.clear,
                     ),
             ),
             if (isNew)
               IconButton(
                 tooltip: 'তালিকা থেকে বাছাই',
-                icon: const Icon(Icons.people_alt_outlined),
+                icon: const Icon(AppIcons.people),
                 onPressed: () async {
                   final c = await pickCustomer(context);
                   if (c != null && context.mounted) onExisting(c);
@@ -83,7 +85,7 @@ class CustomerNameField extends StatelessWidget {
         alignment: Alignment.topLeft,
         child: Material(
           elevation: 4,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: 300,
@@ -94,10 +96,18 @@ class CustomerNameField extends StatelessWidget {
               shrinkWrap: true,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    Space.md,
+                    Space.lg,
+                    Space.xxs,
+                  ),
                   child: Text(
                     'আগে থেকেই আছে — চাপলে তার খাতা খুলবে',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: FontSize.caption,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 for (final c in options)

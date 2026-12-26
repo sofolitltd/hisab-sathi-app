@@ -40,6 +40,8 @@ extension StorePurchases on Store {
     );
     await _updateProductBuyPrice(productId, unitCost);
     onLocalChange?.call();
+    // হোম/আয়-ব্যয় ট্যাব সাথে সাথে নতুন অঙ্ক দেখায়।
+    _notify();
     unawaited(scheduleDaily());
   }
 
@@ -51,6 +53,8 @@ extension StorePurchases on Store {
       whereArgs: [p.id],
     );
     onLocalChange?.call();
+    // হোম/আয়-ব্যয় ট্যাব সাথে সাথে নতুন অঙ্ক দেখায়।
+    _notify();
     unawaited(scheduleDaily());
   }
 }

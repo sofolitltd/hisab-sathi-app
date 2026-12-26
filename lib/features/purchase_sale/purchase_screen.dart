@@ -6,8 +6,12 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/entries/widgets/note_field.dart';
 import 'package:hisab_sathi/features/purchase_sale/expense_history_screen.dart';
 import 'package:hisab_sathi/features/purchase_sale/report_screen.dart';
+import 'package:hisab_sathi/features/purchase_sale/widgets/due_entry_fields.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/expense_category_field.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// ব্যয় ট্যাব — ক্যাটেগরি-ভিত্তিক সাধারণ ব্যয় (দোকান ভাড়া, খাবার-দাবার,
 /// বাজার ব্যয় ইত্যাদি) হাতে যুক্ত করা, আজ/এই মাস/সর্বমোট দেখা, বিস্তারিত
@@ -27,6 +31,9 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   final _expenseNote = TextEditingController();
   DateTime _expenseDate = DateTime.now();
   bool _expenseSaving = false;
+
+  /// পুরো টাকা দেওয়া/পাওয়া না হলে — বাকিটা কার খাতায়।
+  final _due = DueEntry();
   List<String> _expenseCategories = [];
   double _expenseToday = 0;
   double _expenseThisMonth = 0;
@@ -43,6 +50,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     for (final c in [_expenseCategory, _expenseAmount, _expenseNote]) {
       c.dispose();
     }
+    _due.dispose();
     super.dispose();
   }
 
@@ -102,6 +110,14 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       return toast(context, 'সঠিক টাকার অঙ্ক লিখুন');
     }
 
+    final due = _due.dueOf(amount);
+    if (due > 0.009 && !_due.hasPerson) {
+      return toast(
+        context,
+        _income ? 'কার কাছে পাবেন, লিখুন' : 'কার কাছে বাকি, লিখুন',
+      );
+    }
+
     setState(() => _expenseSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     await Store.instance.addExpense(
@@ -110,6 +126,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       amount: amount,
       date: _expenseDate,
       note: _expenseNote.text,
+      customerId: due > 0.009 ? await _due.resolveCustomerId() : null,
+      due: due,
     );
     if (!mounted) return;
     setState(() {
@@ -119,6 +137,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       _expenseDate = DateTime.now();
       _expenseSaving = false;
     });
+    _due.reset();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('$_word সেভ হয়েছে')));
@@ -133,7 +152,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         actions: [
           IconButton(
             tooltip: 'স্ট্যাটিস্টিক্স',
-            icon: const Icon(Icons.bar_chart_rounded),
+            icon: const Icon(AppIcons.report),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -145,11 +164,16 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.md,
+          Space.lg,
+          Space.x2l,
+        ),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -158,27 +182,31 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                     recent: _expenseCategories,
                     income: _income,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Space.md),
                   TextField(
                     controller: _expenseAmount,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: _color,
-                    ),
-                    decoration: const InputDecoration(
+                    style: amountTextStyle(_color),
+                    decoration: InputDecoration(
                       hintText: 'টাকার অঙ্ক',
-                      prefixText: '৳ ',
+                      prefixIcon: const Icon(AppIcons.amount),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                   NoteField(controller: _expenseNote, hint: 'নোট (ঐচ্ছিক)'),
+                  ListenableBuilder(
+                    listenable: _expenseAmount,
+                    builder: (context, _) => DueEntryFields(
+                      due: _due,
+                      total: parseAmount(_expenseAmount.text) ?? 0,
+                      income: _income,
+                    ),
+                  ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.event_outlined),
+                    leading: const Icon(AppIcons.date),
                     title: Text(
                       DateUtils.isSameDay(_expenseDate, DateTime.now())
                           ? 'আজ, ${fmtDateDMY(_expenseDate)}'
@@ -187,31 +215,31 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                     trailing: const Text('বদলান'),
                     onTap: _pickExpenseDate,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(backgroundColor: _color),
                     onPressed: _expenseSaving ? null : _saveExpense,
-                    icon: const Icon(Icons.check_rounded),
+                    icon: const Icon(AppIcons.check),
                     label: Text('$_word সেভ করুন'),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Space.lg),
           Row(
             children: [
               Expanded(
                 child: TotalCard(label: 'আজ', value: taka(_expenseToday)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: TotalCard(
                   label: 'এই মাস',
                   value: taka(_expenseThisMonth),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: TotalCard(
                   label: 'সর্বমোট',
@@ -221,7 +249,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           FilledButton.tonalIcon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
@@ -235,7 +263,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
               );
               await _loadExpenseSummary();
             },
-            icon: const Icon(Icons.receipt_long_rounded),
+            icon: const Icon(AppIcons.transactions),
             label: const Text('বিস্তারিত দেখুন'),
           ),
         ],

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// শিটের মাথা — দিকের আইকন, শিরোনাম, কার নামে, আর বন্ধ বোতাম।
 class EntrySheetHeader extends StatelessWidget {
@@ -21,12 +23,9 @@ class EntrySheetHeader extends StatelessWidget {
       children: [
         CircleAvatar(
           backgroundColor: accent.withValues(alpha: .12),
-          child: Icon(
-            isBaki ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-            color: accent,
-          ),
+          child: Icon(isBaki ? AppIcons.gave : AppIcons.got, color: accent),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: Space.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,7 +33,7 @@ class EntrySheetHeader extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: FontSize.title,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -45,7 +44,7 @@ class EntrySheetHeader extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'বন্ধ করুন',
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(AppIcons.close),
           onPressed: () => Navigator.pop(context),
         ),
       ],

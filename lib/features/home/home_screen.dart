@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
-import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
-import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
-import 'package:hisab_sathi/features/customers/people_list_page.dart';
 import 'package:hisab_sathi/features/dashboard/widgets/recent_tile.dart';
-import 'package:hisab_sathi/features/entries/entry_sheet.dart';
+import 'package:hisab_sathi/features/home/quick_add.dart';
 import 'package:hisab_sathi/features/home/widgets/home_cards.dart';
+import 'package:hisab_sathi/features/home/widgets/khata_card.dart';
+import 'package:hisab_sathi/features/home/widgets/ledger_khata_card.dart';
+import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/features/home/widgets/top_bar.dart';
-import 'package:hisab_sathi/features/purchase_sale/report_screen.dart';
 import 'package:hisab_sathi/features/stats/daily_report_screen.dart';
-import 'package:hisab_sathi/features/stats/stats_screen.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/features/sync/sync_service.dart';
 
-/// হোম ট্যাব — এক নজরে পুরো ব্যবসা: দেনা-পাওনা, আজকের আয়-ব্যয়, আজকের
+/// হোম ট্যাব — এক নজরে পুরো ব্যবসা: দেনা-পাওনা ও আজকের আয়-ব্যয় এক কার্ডে, আজকের
 /// করণীয় আর সাম্প্রতিক লেনদেন। নিজে কোনো হিসাব বদলায় না; শুধু দেখায় আর
 /// বিদ্যমান স্ক্রিনে পাঠায়, তাই ডেটা/API-তে কিছু যোগ করতে হয়নি।
 class HomeScreen extends StatefulWidget {
@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
 
   final VoidCallback onProfileTap;
 
-  /// নিচের বারের ট্যাবে যাওয়ার জন্য (১ = দেনা পাওনা, ২ = আয়, ৩ = ব্যয়)।
+  /// নিচের বারের ট্যাবে যাওয়ার জন্য।
   final ValueChanged<int> onTab;
 
   @override
@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _store = Store.instance;
   double _sales = 0, _profit = 0, _expense = 0, _purchase = 0, _income = 0;
   double _gotToday = 0, _gaveToday = 0;
+  ({double inflow, double outflow}) _cash = (inflow: 0, outflow: 0);
   List<(Entry, String)> _recent = [];
 
   @override
@@ -59,8 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final trade = await _store.profitBetween(from, to);
     final expense = await _store.expenseTotalBetween(from, to);
     final income = await _store.expenseTotalBetween(from, to, income: true);
-    final ledger = await _store.totalsBetween(from, null);
+    final ledger = await _store.totalsBetween(from, null, null, true);
     final recent = await _store.recentEntries(5);
+    final cash = await _store.cashBetween(from, to);
     if (!mounted) return;
     setState(() {
       _sales = trade.sales;
@@ -71,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _gotToday = ledger.joma;
       _gaveToday = ledger.baki;
       _recent = recent;
+      _cash = cash;
     });
   }
 
@@ -91,12 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final dueToday = due
             .where((c) => dueStatus(c.dueDate) == DueStatus.today)
             .length;
-        final pabo = _store.totalOf(Ledger.pabo);
-        final debo = _store.totalOf(Ledger.debo);
-        final (overduePabo, overdueDebo) = (
-          _sum(overdue, Ledger.pabo),
-          _sum(overdue, Ledger.debo),
-        );
+        final net = (shop ? _profit : 0) + _income - _expense;
 
         return Scaffold(
           body: SafeArea(
@@ -106,89 +104,71 @@ class _HomeScreenState extends State<HomeScreen> {
                 TopBar(onProfileTap: widget.onProfileTap),
                 Expanded(
                   child: RefreshIndicator(
-                    onRefresh: _store.refresh,
+                    onRefresh: SyncService.instance.pullToRefresh,
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.lg,
+                        Space.xs,
+                        Space.lg,
+                        Space.fabClearance,
+                      ),
                       children: [
                         Padding(
-                          padding: const EdgeInsets.only(left: 2, bottom: 12),
+                          padding: const EdgeInsets.only(
+                            left: Space.xxs,
+                            bottom: Space.md,
+                          ),
                           child: Text(
                             fmtDate(DateTime.now()),
                             style: TextStyle(
                               color: cs.onSurfaceVariant,
-                              fontSize: 13,
+                              fontSize: FontSize.small,
                             ),
                           ),
                         ),
-                        BalanceCard(
-                          pabo: pabo,
-                          debo: debo,
-                          overduePabo: overduePabo,
-                          overdueDebo: overdueDebo,
-                          onPabo: () => openPeopleList(
-                            context,
-                            title: 'মোট পাওনা',
-                            ledger: Ledger.pabo,
-                          ),
-                          onDebo: () => openPeopleList(
-                            context,
-                            title: 'মোট দেনা',
-                            ledger: Ledger.debo,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            QuickAction(
-                              icon: Icons.arrow_upward_rounded,
-                              label: 'দিলাম',
-                              color: bakiColor,
+                        // দুই খাতা, একই চেহারা — আয়-ব্যয় ট্যাব আর
+                        // দেনা-পাওনা ট্যাবের ওপরেও হুবহু এই কার্ড।
+                        KhataCard(
+                          title: 'আজকের আয়-ব্যয়',
+                          onOpen: () => widget.onTab(_cashbookTab),
+                          stats: [
+                            KhataStat(
+                              'আয়',
+                              taka(shop ? _sales + _income : _income),
+                              saleColor,
+                            ),
+                            KhataStat(
+                              'ব্যয়',
+                              taka((shop ? _purchase : 0) + _expense),
+                              expenseColor,
+                            ),
+                            KhataStat(
+                              shop
+                                  ? (net < 0 ? 'নিট লোকসান' : 'নিট লাভ')
+                                  : (net < 0 ? 'ঘাটতি' : 'হাতে থাকল'),
+                              taka(net),
+                              net < 0 ? bakiColor : cs.primary,
                               onTap: () =>
-                                  showEntrySheet(context, type: EntryType.baki),
-                            ),
-                            QuickAction(
-                              icon: Icons.arrow_downward_rounded,
-                              label: 'পেলাম',
-                              color: jomaColor,
-                              onTap: () =>
-                                  showEntrySheet(context, type: EntryType.joma),
-                            ),
-                            QuickAction(
-                              icon: shop
-                                  ? Icons.point_of_sale_rounded
-                                  : Icons.savings_outlined,
-                              label: shop ? 'বিক্রয়' : 'আয়',
-                              color: saleColor,
-                              onTap: () => widget.onTab(2),
-                            ),
-                            QuickAction(
-                              icon: Icons.receipt_long_rounded,
-                              label: 'ব্যয়',
-                              color: expenseColor,
-                              onTap: () => widget.onTab(3),
+                                  _push(DailyReportScreen(date: today())),
                             ),
                           ],
+                          // আয়-ব্যয় + দেনা-পাওনা মিলিয়ে আজকের আসল নগদ।
+                          note:
+                              'আজ হাতে এলো ${taka(_cash.inflow)} · গেলো ${taka(_cash.outflow)}',
+                          actions: shop
+                              ? const [QuickAdd.sale, QuickAdd.expense]
+                              : const [QuickAdd.income, QuickAdd.expense],
                         ),
-                        const SizedBox(height: 24),
-                        HomeSectionTitle(
-                          'আজকের হিসাব',
-                          action: 'রিপোর্ট',
-                          onAction: () =>
-                              _push(DailyReportScreen(date: today())),
-                        ),
-                        const SizedBox(height: 8),
-                        TodayCard(
-                          shop: shop,
-                          income: shop ? _sales + _income : _income,
-                          expense: (shop ? _purchase : 0) + _expense,
-                          net: (shop ? _profit : 0) + _income - _expense,
-                          got: _gotToday,
-                          gave: _gaveToday,
+                        const SizedBox(height: Space.lg),
+                        LedgerKhataCard(
+                          gotToday: _gotToday,
+                          gaveToday: _gaveToday,
+                          onOpen: () => widget.onTab(_ledgerTab),
                         ),
                         if (overdue.isNotEmpty || dueToday > 0) ...[
-                          const SizedBox(height: 24),
+                          const SizedBox(height: Space.x2l),
                           const HomeSectionTitle('আজ করণীয়'),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: Space.sm),
                           AttentionCard(
                             text: [
                               if (dueToday > 0)
@@ -196,17 +176,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               if (overdue.isNotEmpty)
                                 'মেয়াদ পার ${bn(overdue.length)} জন',
                             ].join(' • '),
-                            onTap: () => widget.onTab(1),
+                            onTap: () => widget.onTab(_ledgerTab),
                           ),
                         ],
                         if (_recent.isNotEmpty) ...[
-                          const SizedBox(height: 24),
+                          const SizedBox(height: Space.x2l),
                           HomeSectionTitle(
                             'সাম্প্রতিক লেনদেন',
                             action: 'সব দেখুন',
-                            onAction: () => widget.onTab(1),
+                            onAction: () => widget.onTab(_ledgerTab),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: Space.sm),
                           Card(
                             clipBehavior: Clip.antiAlias,
                             child: Column(
@@ -229,23 +209,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            ShortcutTile(
-                              icon: Icons.assessment_outlined,
-                              label: 'আয়-ব্যয় রিপোর্ট',
-                              onTap: () =>
-                                  _push(const IncomeExpenseReportScreen()),
-                            ),
-                            const SizedBox(width: 12),
-                            ShortcutTile(
-                              icon: Icons.bar_chart_rounded,
-                              label: 'পরিসংখ্যান',
-                              onTap: () => _push(const StatsScreen()),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
@@ -257,8 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
-  double _sum(List<Customer> list, Ledger l) => list
-      .where((c) => c.direction == l)
-      .fold(0.0, (s, c) => s + c.balance.abs());
 }
+
+const _cashbookTab = 1;
+const _ledgerTab = 2;

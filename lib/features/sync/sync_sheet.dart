@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/auth/auth_screen.dart';
 import 'package:hisab_sathi/features/sync/sync_service.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// সিঙ্ক বাটন থেকে খোলা শিট: সিঙ্কের অবস্থা। ফোন/PIN এখানে আলাদা করে চাওয়া
 /// হয় না — লগইন সবসময় [AuthScreen]-এর মধ্য দিয়েই হয়, এখানে শুধু তার ফলাফল
@@ -50,10 +52,10 @@ class _SyncSheetState extends State<_SyncSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        Space.xl,
         0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
+        Space.xl,
+        Space.xl + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: ListenableBuilder(
         listenable: _sync,
@@ -71,11 +73,11 @@ class _SyncSheetState extends State<_SyncSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('অনলাইন ব্যাকআপ ও সিঙ্ক', style: t.titleLarge),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.sm),
         const Text(
           'ব্যাকআপ চালু করতে লগইন করুন। ইন্টারনেট না থাকলেও অ্যাপ আগের মতোই চলবে।',
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.lg),
         FilledButton.icon(
           onPressed: _busy
               ? null
@@ -92,7 +94,7 @@ class _SyncSheetState extends State<_SyncSheet> {
                   width: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.login_rounded),
+              : const Icon(AppIcons.login),
           label: const Text('লগইন করুন'),
         ),
       ],
@@ -124,9 +126,9 @@ class _SyncSheetState extends State<_SyncSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('অনলাইন সিঙ্ক চালু', style: t.titleLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: Space.xs),
         Text(_sync.phone ?? '', style: t.bodyMedium),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.lg),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: _sync.syncing
@@ -136,9 +138,7 @@ class _SyncSheetState extends State<_SyncSheet> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Icon(
-                  _sync.error != null
-                      ? Icons.error_outline_rounded
-                      : Icons.cloud_done_rounded,
+                  _sync.error != null ? AppIcons.error : AppIcons.synced,
                   color: _sync.error != null ? cs.error : cs.primary,
                 ),
           title: Text(
@@ -152,13 +152,13 @@ class _SyncSheetState extends State<_SyncSheet> {
           isThreeLine: true,
           subtitle: Text(_lastSyncText(last)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.sm),
         FilledButton.icon(
           onPressed: _sync.syncing ? null : _sync.syncNow,
-          icon: const Icon(Icons.sync_rounded),
+          icon: const Icon(AppIcons.sync),
           label: const Text('এখনই সিঙ্ক করুন'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.sm),
         TextButton(
           onPressed: _sync.syncing
               ? null

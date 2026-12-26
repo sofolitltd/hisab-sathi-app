@@ -8,6 +8,8 @@ import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/customers/people_list_page.dart';
 import 'package:hisab_sathi/features/stats/widgets/stats_section.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// পাওনা টাকা কোন অবস্থায় আছে — মেয়াদ পার, আজ, সামনে, তারিখ নেই।
 class AgingCard extends StatelessWidget {
@@ -56,12 +58,17 @@ class AgingCard extends StatelessWidget {
 
     return StatsSection(
       title: '${LedgerText.of(ledger).name}র অবস্থা',
-      icon: Icons.donut_large_rounded,
+      icon: AppIcons.breakdown,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.xs,
+            Space.lg,
+            Space.sm,
+          ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: SizedBox(
               height: 14,
               child: total <= 0
@@ -100,7 +107,7 @@ class AgingCard extends StatelessWidget {
                   ),
             leading: CircleAvatar(radius: 6, backgroundColor: color),
             minLeadingWidth: 12,
-            title: Text(label, style: const TextStyle(fontSize: 15)),
+            title: Text(label, style: const TextStyle(fontSize: FontSize.body)),
             subtitle: Text('${bn(count)} জন'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -108,12 +115,12 @@ class AgingCard extends StatelessWidget {
                 Text(
                   taka(amount),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: FontSize.body,
                     fontWeight: FontWeight.w700,
                     color: amount > 0 ? color : null,
                   ),
                 ),
-                if (count > 0) const Icon(Icons.chevron_right_rounded),
+                if (count > 0) const Icon(AppIcons.chevronRight),
               ],
             ),
           ),

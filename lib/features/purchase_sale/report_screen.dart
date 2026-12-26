@@ -10,6 +10,9 @@ import 'package:hisab_sathi/features/purchase_sale/expense_detail_sheet.dart';
 import 'package:hisab_sathi/features/stats/widgets/metric_card.dart';
 import 'package:hisab_sathi/features/stats/widgets/period_range.dart';
 import 'package:hisab_sathi/features/stats/widgets/stats_section.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// আয়-ব্যয়ের রিপোর্ট — দুই ট্যাব: আয় (ক্রয়-বিক্রয়ের লাভ) ও ব্যয়
 /// (দোকান ভাড়া, খাবার ইত্যাদি)। কাস্টমারের দেওয়া-পাওনার "রিপোর্ট" ট্যাব
@@ -44,7 +47,12 @@ class _IncomeExpenseReportScreenState extends State<IncomeExpenseReportScreen>
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.md,
+              Space.lg,
+              Space.xs,
+            ),
             child: AnimatedBuilder(
               animation: _tab.animation!,
               builder: (context, _) => PillTabs(
@@ -112,14 +120,14 @@ class _IncomeTabState extends State<_IncomeTab> with PeriodRange {
     return RefreshIndicator(
       onRefresh: () async => onLoad(),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Space.lg),
         children: [
           buildFilter(),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           if (totals == null)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
+              padding: EdgeInsets.symmetric(vertical: Space.x4l),
+              child: AppLoading(),
             )
           else ...[
             Row(
@@ -127,30 +135,30 @@ class _IncomeTabState extends State<_IncomeTab> with PeriodRange {
                 MetricCard(
                   label: 'মোট আয়',
                   value: taka(totals.sales),
-                  icon: Icons.point_of_sale_rounded,
+                  icon: AppIcons.sale,
                   color: saleColor,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.md),
                 MetricCard(
                   label: 'মোট লাভ',
                   value: taka(totals.profit),
-                  icon: Icons.trending_up_rounded,
+                  icon: AppIcons.profit,
                   color: reportColor,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.md),
                 MetricCard(
                   label: 'মোট ক্রয়',
                   value: taka(totals.purchaseCost),
-                  icon: Icons.shopping_cart_outlined,
+                  icon: AppIcons.expense,
                   color: purchaseColor,
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             if (_breakdown.isNotEmpty)
               StatsSection(
                 title: 'প্রোডাক্ট অনুযায়ী',
-                icon: Icons.inventory_2_outlined,
+                icon: AppIcons.product,
                 iconColor: reportColor,
                 children: [
                   for (final b in _breakdown)
@@ -222,44 +230,44 @@ class _ExpenseTabState extends State<_ExpenseTab> with PeriodRange {
     return RefreshIndicator(
       onRefresh: () async => onLoad(),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Space.lg),
         children: [
           buildFilter(),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           if (total == null)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
+              padding: EdgeInsets.symmetric(vertical: Space.x4l),
+              child: AppLoading(),
             )
           else ...[
             MetricCard(
               label: 'মোট $word',
               value: taka(total),
-              icon: Icons.sell_outlined,
+              icon: AppIcons.category,
               color: color,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             if (_expenses.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
+                padding: const EdgeInsets.symmetric(vertical: Space.x2l),
                 child: Center(child: Text('এই সময়ে কোনো $word লেখা হয়নি।')),
               )
             else
               for (final e in _expenses)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: Space.sm),
                   child: Card(
                     clipBehavior: Clip.antiAlias,
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundColor: color.withValues(alpha: .12),
-                        child: Icon(Icons.sell_outlined, color: color),
+                        child: Icon(AppIcons.category, color: color),
                       ),
                       title: Text(
                         e.category,
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: FontSize.bodyLarge,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

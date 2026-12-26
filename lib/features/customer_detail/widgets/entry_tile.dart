@@ -4,6 +4,8 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class EntryTile extends StatelessWidget {
   const EntryTile({
@@ -27,7 +29,7 @@ class EntryTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: color.withValues(alpha: .12),
         child: Icon(
-          isBaki ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+          isBaki ? AppIcons.gave : AppIcons.got,
           color: color,
           size: 20,
         ),
@@ -39,7 +41,7 @@ class EntryTile extends StatelessWidget {
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 16,
+          fontSize: FontSize.body,
         ),
       ),
     );

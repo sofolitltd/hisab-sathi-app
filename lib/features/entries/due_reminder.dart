@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// রিমাইন্ডারের সময় বাছাইয়ের ঘড়ি। বাতিল করলে null।
 Future<TimeOfDay?> pickReminderTime(BuildContext context, TimeOfDay initial) =>
@@ -38,16 +40,19 @@ Future<DateTime?> confirmReminderAt(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.sm),
             child: Text(
               '⏰ ${fmtTime(time.hour, time.minute)} আজ পার হয়ে গেছে। '
               'কখন মনে করাবো?',
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: FontSize.bodyLarge,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           for (final (label, at) in options)
             ListTile(
-              leading: const Icon(Icons.alarm_rounded),
+              leading: const Icon(AppIcons.alarm),
               title: Text(label),
               subtitle: Text(reminderWhen(at)),
               onTap: () => Navigator.pop(ctx, at),
@@ -140,10 +145,10 @@ class DueReminderFields extends StatelessWidget {
             color: cs.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.sm),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Space.sm,
+          runSpacing: Space.sm,
           children: [
             for (final (text, days) in _options)
               ChoiceChip(
@@ -152,7 +157,7 @@ class DueReminderFields extends StatelessWidget {
                 onSelected: (_) => onDue(today().add(Duration(days: days))),
               ),
             ChoiceChip(
-              avatar: const Icon(Icons.calendar_month_rounded, size: 18),
+              avatar: const Icon(AppIcons.date, size: 18),
               label: Text(_custom ? fmtShortDate(due!) : 'তারিখ'),
               selected: _custom,
               onSelected: (_) => _pickDate(context),
@@ -169,17 +174,14 @@ class DueReminderFields extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             value: remind,
             onChanged: onRemind,
-            secondary: Icon(
-              Icons.notifications_active_outlined,
-              color: cs.primary,
-            ),
+            secondary: Icon(AppIcons.reminder, color: cs.primary),
             title: const Text('রিমাইন্ডার দিন'),
             subtitle: Text(fmtDate(due!)),
           ),
         if (due != null && remind)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.schedule_rounded, color: cs.primary),
+            leading: Icon(AppIcons.time, color: cs.primary),
             title: Text(fmtTime(time.hour, time.minute)),
             subtitle: const Text('রিমাইন্ডারের সময়'),
             trailing: const Text('বদলান'),

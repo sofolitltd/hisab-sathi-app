@@ -7,6 +7,9 @@ import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/installment/plan_labels.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 Future<void> showPlanSheet(BuildContext context, Customer c) =>
     showModalBottomSheet(
@@ -91,14 +94,18 @@ class _PlanSheetState extends State<PlanSheet> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('বাতিল'),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(ctx, int.tryParse(toEnDigits(ctrl.text))),
-            child: const Text('ঠিক আছে'),
+          DialogButtons(
+            children: [
+              FilledButton(
+                onPressed: () =>
+                    Navigator.pop(ctx, int.tryParse(toEnDigits(ctrl.text))),
+                child: const Text('ঠিক আছে'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('বাতিল'),
+              ),
+            ],
           ),
         ],
       ),
@@ -151,14 +158,20 @@ class _PlanSheetState extends State<PlanSheet> {
         FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
       ],
       onChanged: (_) => setState(() {}),
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-      decoration: InputDecoration(hintText: hint, prefixText: '৳ '),
+      style: const TextStyle(
+        fontSize: FontSize.bodyLarge,
+        fontWeight: FontWeight.w700,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(AppIcons.amount),
+      ),
     );
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,22 +180,25 @@ class _PlanSheetState extends State<PlanSheet> {
               _old == null
                   ? 'কিস্তিতে ${planVerb(c.direction)}'
                   : 'কিস্তি বদলান',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: FontSize.title,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             Text(c.name, style: TextStyle(color: cs.onSurfaceVariant)),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text('মোট কত টাকা', style: label),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             money(_total, 'মোট'),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text('প্রতি কিস্তিতে কত', style: label),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             money(_amount, 'কিস্তির টাকা'),
             if ((_totalV ?? 0) > 0) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: Space.sm,
+                runSpacing: Space.sm,
                 children: [
                   for (final n in [3, 4, 6, 10])
                     if (_split(n) > 0)
@@ -194,12 +210,12 @@ class _PlanSheetState extends State<PlanSheet> {
                 ],
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text('কত দিন পরপর', style: label),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               children: [
                 for (final (every, text) in [
                   (7, 'প্রতি সপ্তাহে'),
@@ -222,10 +238,10 @@ class _PlanSheetState extends State<PlanSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
+              leading: const Icon(AppIcons.date),
               title: Text(fmtDate(_start)),
               subtitle: const Text('প্রথম কিস্তির তারিখ'),
               trailing: const Text('বদলান'),
@@ -233,10 +249,10 @@ class _PlanSheetState extends State<PlanSheet> {
             ),
             if (plan != null)
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(Space.md),
                 decoration: BoxDecoration(
                   color: cs.primary.withValues(alpha: .08),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
                   '${bn(plan.count)}টি কিস্তি, ${planEveryLabel(plan.every)} '
@@ -247,7 +263,7 @@ class _PlanSheetState extends State<PlanSheet> {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Row(
               children: [
                 if (_old != null) ...[
@@ -261,7 +277,7 @@ class _PlanSheetState extends State<PlanSheet> {
                       child: const Text('কিস্তি বন্ধ'),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Space.md),
                 ],
                 Expanded(
                   child: FilledButton(

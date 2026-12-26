@@ -4,6 +4,8 @@ import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// নতুন প্রোডাক্ট বা আগেরটা এডিট — নাম, কেনা দাম, বিক্রি দাম। [initialName] দিলে
 /// (শুধু নতুন তৈরির সময়) নামের ঘর আগে থেকেই ভরা থাকে — যেমন বিক্রয়ে ফ্রি-টেক্সট
@@ -88,7 +90,12 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        padding: const EdgeInsets.fromLTRB(
+          Space.xl,
+          Space.xs,
+          Space.xl,
+          Space.x3l,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -99,46 +106,46 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
                   child: Text(
                     editing ? 'প্রোডাক্ট এডিট' : 'নতুন প্রোডাক্ট',
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: FontSize.title,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 IconButton(
                   tooltip: 'বন্ধ করুন',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             TextField(
               controller: _name,
               autofocus: !editing,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                hintText: 'নাম (যেমন: খাতা, জিপি কার্ড, বিকাশ ক্যাশ-ইন)',
-                prefixIcon: Icon(Icons.inventory_2_outlined),
+                hintText: 'প্রোডাক্টের নাম',
+                prefixIcon: Icon(AppIcons.product),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             SegmentedButton<ProductUnit>(
               segments: const [
                 ButtonSegment(
                   value: ProductUnit.piece,
                   label: Text('পিস (সংখ্যা ধরে)'),
-                  icon: Icon(Icons.inventory_2_outlined),
+                  icon: Icon(AppIcons.product),
                 ),
                 ButtonSegment(
                   value: ProductUnit.amount,
                   label: Text('টাকা (amount ধরে)'),
-                  icon: Icon(Icons.currency_exchange_rounded),
+                  icon: Icon(AppIcons.price),
                 ),
               ],
               selected: {_unit},
               onSelectionChanged: (s) => setState(() => _unit = s.first),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             Row(
               children: [
                 Expanded(
@@ -147,32 +154,32 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'কেনা দাম',
-                      prefixText: '৳ ',
+                      prefixIcon: const Icon(AppIcons.amount),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.md),
                 Expanded(
                   child: TextField(
                     controller: _sell,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'বিক্রি দাম',
-                      prefixText: '৳ ',
+                      prefixIcon: const Icon(AppIcons.amount),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: reportColor),
               onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(AppIcons.check),
               label: const Text('সেভ করুন'),
             ),
           ],

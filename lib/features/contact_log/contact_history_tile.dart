@@ -5,6 +5,8 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/contact_log/contact_actions.dart';
 import 'package:hisab_sathi/features/contact_log/contact_history_page.dart';
 import 'package:hisab_sathi/features/contact_log/logs_loader.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// কাস্টমার পাতায় এক লাইন — শেষ যোগাযোগ আর কতগুলো; চাপলে পুরো ইতিহাসের পাতা।
 /// লেনদেনের তালিকা যেন নিচে চাপা না পড়ে, তাই এখানে পুরো তালিকা দেখানো হয় না।
@@ -35,7 +37,7 @@ class _ContactHistoryTileState extends State<ContactHistoryTile>
         ),
         leading: CircleAvatar(
           backgroundColor: cs.primary.withValues(alpha: .1),
-          child: Icon(Icons.history_rounded, color: cs.primary, size: 20),
+          child: Icon(AppIcons.history, color: cs.primary, size: 20),
         ),
         title: Text(
           logs == null || logs!.isEmpty
@@ -52,7 +54,7 @@ class _ContactHistoryTileState extends State<ContactHistoryTile>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const Icon(AppIcons.chevronRight),
       ),
     );
   }
@@ -76,18 +78,22 @@ class _DueChangeCountState extends State<DueChangeCount> with LogsLoader {
     final n = logs?.where((l) => l.kind == ContactKind.due).length ?? 0;
     if (n == 0) return const SizedBox.shrink();
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ContactHistoryPage(customer: widget.customer),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(left: 28, top: 2, bottom: 2),
+        padding: const EdgeInsets.only(
+          left: Space.x3l,
+          top: Space.xxs,
+          bottom: Space.xxs,
+        ),
         child: Text(
           'তারিখ ${bn(n)} বার বদলেছে • দেখুন',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: FontSize.small,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

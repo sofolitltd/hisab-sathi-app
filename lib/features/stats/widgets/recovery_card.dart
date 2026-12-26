@@ -4,6 +4,7 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/theme/theme.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/stats/stats_period.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class RecoveryCard extends StatelessWidget {
   const RecoveryCard({
@@ -23,7 +24,7 @@ class RecoveryCard extends StatelessWidget {
     final rate = given <= 0 ? 0.0 : (allTime!.joma / given).clamp(0.0, 1.0);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,7 +41,7 @@ class RecoveryCard extends StatelessWidget {
                       Text(
                         taka(totalDue),
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: FontSize.display,
                           fontWeight: FontWeight.w700,
                           color: bakiColor,
                         ),
@@ -58,7 +59,7 @@ class RecoveryCard extends StatelessWidget {
                     Text(
                       '${bn((rate * 100).round())}%',
                       style: TextStyle(
-                        fontSize: 26,
+                        fontSize: FontSize.display,
                         fontWeight: FontWeight.w700,
                         color: cs.primary,
                       ),
@@ -67,9 +68,9 @@ class RecoveryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: LinearProgressIndicator(
                 value: rate,
                 minHeight: 10,
@@ -77,10 +78,13 @@ class RecoveryCard extends StatelessWidget {
                 color: jomaColor,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Text(
               'এ পর্যন্ত ${text.added} ${taka(given)}, ${text.reduced} ${taka(allTime?.joma ?? 0)}',
-              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: FontSize.caption,
+                color: cs.onSurfaceVariant,
+              ),
             ),
           ],
         ),

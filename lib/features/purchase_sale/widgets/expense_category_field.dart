@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// ক্যাটেগরির ঘর — সার্চ ফিল্ডের মতো, সরাসরি হাতে লেখা যায় অথবা ডান পাশের
 /// সার্চ বাটনে চেপে তালিকা থেকে বাছাই/নতুন যোগ করা যায়।
@@ -27,15 +30,16 @@ class ExpenseCategoryField extends StatelessWidget {
       controller: controller,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
-        hintText: recent.length >= 2
-            ? 'ক্যাটেগরি (যেমন: ${recent[0]}, ${recent[1]})'
+        // ছোট রাখা — লম্বা hint কেটে গিয়ে অগোছালো দেখায়।
+        hintText: recent.isNotEmpty
+            ? 'ক্যাটেগরি, যেমন ${recent[0]}'
             : income
-            ? 'ক্যাটেগরি (যেমন: বেতন)'
-            : 'ক্যাটেগরি (যেমন: বাজার)',
-        prefixIcon: const Icon(Icons.sell_outlined),
+            ? 'ক্যাটেগরি, যেমন বেতন'
+            : 'ক্যাটেগরি, যেমন বাজার',
+        prefixIcon: const Icon(AppIcons.category),
         suffixIcon: IconButton(
           tooltip: 'ক্যাটেগরি খুঁজুন',
-          icon: const Icon(Icons.search_rounded),
+          icon: const Icon(AppIcons.search),
           onPressed: () => _search(context),
         ),
       ),
@@ -94,13 +98,17 @@ class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {
           decoration: const InputDecoration(hintText: 'যেমন: মেরামত ব্যয়'),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('বাতিল'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('যোগ করুন'),
+          DialogButtons(
+            children: [
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                child: const Text('যোগ করুন'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('বাতিল'),
+              ),
+            ],
           ),
         ],
       ),
@@ -119,7 +127,12 @@ class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {
       maxChildSize: .9,
       expand: false,
       builder: (context, scrollController) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.xs,
+          Space.lg,
+          Space.lg,
+        ),
         child: Column(
           children: [
             Row(
@@ -132,7 +145,7 @@ class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {
                 ),
                 TextButton.icon(
                   onPressed: _addNew,
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(AppIcons.add),
                   label: const Text('নতুন'),
                 ),
               ],
@@ -142,10 +155,10 @@ class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'ক্যাটেগরি খুঁজুন',
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: Icon(AppIcons.search),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Expanded(
               child: list.isEmpty
                   ? const Center(child: Text('কোনো ক্যাটেগরি নেই'))
@@ -155,7 +168,7 @@ class _ExpenseCategoryPickerState extends State<_ExpenseCategoryPicker> {
                       itemBuilder: (context, i) {
                         final c = list[i];
                         return ListTile(
-                          leading: const Icon(Icons.sell_outlined),
+                          leading: const Icon(AppIcons.category),
                           title: Text(c),
                           onTap: () => Navigator.pop(context, c),
                         );

@@ -16,7 +16,9 @@ import 'package:hisab_sathi/core/user_type.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 
 part 'schema.dart';
+part 'store_cash.dart';
 part 'store_customers.dart';
+part 'store_data.dart';
 part 'store_entries.dart';
 part 'store_expenses.dart';
 part 'store_guest.dart';

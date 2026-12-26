@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class MetricCard extends StatelessWidget {
   const MetricCard({
@@ -16,7 +17,7 @@ class MetricCard extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -25,7 +26,7 @@ class MetricCard extends StatelessWidget {
               backgroundColor: color.withValues(alpha: .12),
               child: Icon(icon, size: 18, color: color),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: Space.md),
             Text(
               label,
               style: TextStyle(
@@ -37,7 +38,7 @@ class MetricCard extends StatelessWidget {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: FontSize.title,
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),

@@ -13,6 +13,8 @@ import 'package:hisab_sathi/features/stats/widgets/monthly_chart.dart';
 import 'package:hisab_sathi/features/stats/widgets/range_nav.dart';
 import 'package:hisab_sathi/features/stats/widgets/recovery_card.dart';
 import 'package:hisab_sathi/features/stats/widgets/stats_section.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// আদায়ের হিসাব ও পরিসংখ্যান।
 class StatsScreen extends StatefulWidget {
@@ -151,7 +153,12 @@ class _StatsScreenState extends State<StatsScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.xs,
+            Space.lg,
+            Space.x2l,
+          ),
           children: [
             // কোন খাতার হিসাব দেখবে — পেজ নেভিগেশন না, শুধু এই রিপোর্টের
             // ফিল্টার, তাই গ্লোবাল মোডের মতো অন্য কোনো ট্যাবকে প্রভাবিত করে না।
@@ -160,7 +167,7 @@ class _StatsScreenState extends State<StatsScreen> {
               selected: Ledger.values.indexOf(_ledger),
               onChanged: (i) => _setLedger(Ledger.values[i]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             SizedBox(
               height: 44,
               child: ListView(
@@ -168,7 +175,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 children: [
                   for (final p in StatsPeriod.values)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: Space.sm),
                       child: ChoiceChip(
                         label: Text(statsPeriodLabels[p]!),
                         selected: _period == p,
@@ -191,33 +198,33 @@ class _StatsScreenState extends State<StatsScreen> {
                 onShift: _shift,
                 onPick: _pickAnchor,
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 MetricCard(
                   label: t.reduced,
                   value: _totals == null ? '—' : taka(_totals!.joma),
-                  icon: Icons.south_west_rounded,
+                  icon: AppIcons.got,
                   color: jomaColor,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: Space.md),
                 MetricCard(
                   label: t.added,
                   value: _totals == null ? '—' : taka(_totals!.baki),
-                  icon: Icons.north_east_rounded,
+                  icon: AppIcons.gave,
                   color: bakiColor,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             RecoveryCard(
               totalDue: _store.totalOf(_ledger),
               allTime: _allTime,
               text: t,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             AgingCard(due: due, ledger: _ledger),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             if (collectNow.isNotEmpty) ...[
               StatsSection(
                 title: _ledger == Ledger.pabo
@@ -225,22 +232,22 @@ class _StatsScreenState extends State<StatsScreen> {
                     : 'আগে এদের পরিশোধ করুন',
                 subtitle:
                     '${bn(collectNow.length)} জন • ${taka(collectNow.fold<double>(0, (s, c) => s + c.balance.abs()))}',
-                icon: Icons.priority_high_rounded,
+                icon: AppIcons.overdue,
                 iconColor: bakiColor,
                 children: [
                   for (final c in collectNow.take(10))
                     StatsCustomerRow(customer: c, onTap: () => _open(c.id)),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
             ],
             if (_months != null)
               MonthlyChart(months: _months!, ledger: _ledger),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             if (top.isNotEmpty)
               StatsSection(
                 title: t.biggest,
-                icon: Icons.leaderboard_rounded,
+                icon: AppIcons.ranking,
                 children: [
                   for (final c in top.take(5))
                     StatsCustomerRow(customer: c, onTap: () => _open(c.id)),

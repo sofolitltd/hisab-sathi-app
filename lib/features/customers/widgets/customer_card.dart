@@ -6,6 +6,8 @@ import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/name_avatar.dart';
 import 'package:hisab_sathi/features/customer_detail/customer_navigation.dart';
 import 'package:hisab_sathi/features/installment/installment.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// কাস্টমারের কার্ড — তালিকা ও হোমের খোঁজে একই রকম।
 class CustomerCard extends StatelessWidget {
@@ -54,18 +56,21 @@ class CustomerCard extends StatelessWidget {
       color: highlighted ? cs.primaryContainer.withValues(alpha: .45) : null,
       shape: highlighted
           ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               side: BorderSide(color: cs.primary, width: 1.5),
             )
           : null,
       child: InkWell(
         onTap: onTap ?? () => openCustomer(context, c.id),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.lg,
+            vertical: Space.md,
+          ),
           child: Row(
             children: [
               NameAvatar(c),
-              const SizedBox(width: 12),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   // উচ্চতা বাঁধা জায়গায় (শোনার তালিকা) যেন পুরোটা না নেয়
@@ -75,12 +80,8 @@ class CustomerCard extends StatelessWidget {
                     Row(
                       children: [
                         if (speaking) ...[
-                          Icon(
-                            Icons.volume_up_rounded,
-                            size: 18,
-                            color: cs.primary,
-                          ),
-                          const SizedBox(width: 4),
+                          Icon(AppIcons.speak, size: 18, color: cs.primary),
+                          const SizedBox(width: Space.xs),
                         ],
                         Flexible(
                           child: Text(
@@ -88,7 +89,7 @@ class CustomerCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: FontSize.body,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -101,19 +102,15 @@ class CustomerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: FontSize.small,
                           color: cs.onSurfaceVariant,
                         ),
                       ),
                     Row(
                       children: [
                         if (reminderOn) ...[
-                          Icon(
-                            Icons.notifications_active_rounded,
-                            size: 14,
-                            color: cs.primary,
-                          ),
-                          const SizedBox(width: 4),
+                          Icon(AppIcons.reminder, size: 14, color: cs.primary),
+                          const SizedBox(width: Space.xs),
                         ],
                         Flexible(
                           child: Text(
@@ -121,7 +118,7 @@ class CustomerCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: FontSize.small,
                               color: !c.hasDue
                                   ? cs.onSurfaceVariant
                                   : c.onPlan && c.planStatus!.behindCount > 0
@@ -135,7 +132,7 @@ class CustomerCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -143,7 +140,7 @@ class CustomerCard extends StatelessWidget {
                   Text(
                     c.hasDue ? taka(c.balance) : '—',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: FontSize.body,
                       fontWeight: FontWeight.w700,
                       color: c.hasDue
                           ? ledgerAccent(
@@ -157,7 +154,7 @@ class CustomerCard extends StatelessWidget {
                     Text(
                       c.direction == Ledger.debo ? 'দেব' : 'পাব',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: FontSize.caption,
                         color: cs.onSurfaceVariant,
                       ),
                     ),

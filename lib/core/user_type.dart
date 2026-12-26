@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// ব্যবহারকারী কে — এ থেকে আয়-ব্যয়ের তৈরি ক্যাটেগরি আসে, আর দোকানের অংশ
 /// (বিক্রয়, প্রোডাক্ট, লাভ) শুধু ব্যবসায়ীদের দেখানো হয়।
@@ -7,7 +8,7 @@ enum UserType {
   business(
     'ব্যবসায়ী / দোকানদার',
     'বিক্রয়, প্রোডাক্ট, লাভ-ক্ষতি আর বাকির খাতা',
-    Icons.storefront_rounded,
+    AppIcons.shop,
     income: ['অন্যান্য আয়', 'কমিশন', 'ভাড়া আয়'],
     expense: [
       'দোকান ভাড়া',
@@ -22,7 +23,7 @@ enum UserType {
   job(
     'চাকরিজীবী',
     'বেতন, সংসার খরচ আর ধার-দেনার হিসাব',
-    Icons.work_outline_rounded,
+    AppIcons.job,
     income: ['বেতন', 'বোনাস', 'ওভারটাইম', 'বাড়তি আয়', 'অন্যান্য'],
     expense: [
       'বাসা ভাড়া',
@@ -39,7 +40,7 @@ enum UserType {
   student(
     'ছাত্র-ছাত্রী',
     'হাত খরচ, পড়াশোনার খরচ আর ধার',
-    Icons.school_outlined,
+    AppIcons.student,
     income: [
       'হাত খরচ (বাসা থেকে)',
       'টিউশনি',
@@ -61,7 +62,7 @@ enum UserType {
   family(
     'গৃহিণী / পরিবার',
     'সংসারের আয়-ব্যয় আর পাওনা-দেনা',
-    Icons.family_restroom_rounded,
+    AppIcons.family,
     income: ['সংসার খরচের টাকা', 'বাড়তি আয়', 'সঞ্চয় থেকে', 'অন্যান্য'],
     expense: [
       'বাজার',

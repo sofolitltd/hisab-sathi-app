@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// মাইক বাটন: চাপলে শোনা শুরু, আবার চাপলে থামে। বলা কথা [onText]-এ আসে।
 class MicButton extends StatefulWidget {
@@ -106,7 +107,7 @@ class _MicButtonState extends State<MicButton> {
       tooltip: _listening ? 'থামান' : 'বলে লিখুন',
       onPressed: _toggle,
       icon: Icon(
-        _listening ? Icons.stop_circle_rounded : Icons.mic_rounded,
+        _listening ? AppIcons.stop : AppIcons.mic,
         color: _listening ? cs.error : widget.color ?? cs.primary,
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/voice/voice.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// নোটের ঘর — মাইকে বললে আগের লেখার পরে যোগ হয়।
 class NoteField extends StatelessWidget {
@@ -15,7 +16,7 @@ class NoteField extends StatelessWidget {
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.notes_rounded),
+        prefixIcon: const Icon(AppIcons.note),
         suffixIcon: MicButton(
           onFinal: (t) {
             final cur = controller.text.trim();

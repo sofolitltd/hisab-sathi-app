@@ -15,6 +15,9 @@ import 'package:hisab_sathi/features/purchase_sale/report_screen.dart';
 import 'package:hisab_sathi/features/purchase_sale/sale_history_screen.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/product_name_field.dart';
 import 'package:hisab_sathi/features/purchase_sale/widgets/total_card.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
+import 'package:hisab_sathi/core/design/components.dart';
 
 /// বিক্রয় ট্যাব — ওপরে এন্ট্রি ফর্ম, নিচে আজকের বিক্রয়ের লিস্ট।
 /// প্রোডাক্ট ও পরিমাণ ঐচ্ছিক — মূল জিনিস টাকার অঙ্ক। প্রোডাক্ট লিস্টের কোনো
@@ -129,7 +132,7 @@ class _SaleScreenState extends State<SaleScreen> {
       initialDate: _date,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      helpText: 'আয়ের তারিখ',
+      helpText: 'বিক্রয়ের তারিখ',
     );
     if (d == null) return;
     setState(
@@ -142,7 +145,7 @@ class _SaleScreenState extends State<SaleScreen> {
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_date),
-      helpText: 'আয়ের সময়',
+      helpText: 'বিক্রয়ের সময়',
       // ফোনের সেটিংস ২৪-ঘণ্টা ফরম্যাটে থাকলেও এখানে AM/PM-ই দেখাবে।
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
@@ -208,7 +211,7 @@ class _SaleScreenState extends State<SaleScreen> {
     });
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('আয় সেভ হয়েছে')));
+      ..showSnackBar(const SnackBar(content: Text('বিক্রয় সেভ হয়েছে')));
     unawaited(Voice.instance.speak('${takaWords(received)} পেয়েছেন।'));
     await _loadToday();
   }
@@ -225,11 +228,11 @@ class _SaleScreenState extends State<SaleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('আয়'),
+        title: const Text('বিক্রয়'),
         actions: [
           IconButton(
             tooltip: 'স্ট্যাটিস্টিক্স',
-            icon: const Icon(Icons.bar_chart_rounded),
+            icon: const Icon(AppIcons.report),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -240,11 +243,16 @@ class _SaleScreenState extends State<SaleScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.md,
+          Space.lg,
+          Space.x2l,
+        ),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -252,11 +260,11 @@ class _SaleScreenState extends State<SaleScreen> {
                     Card(
                       color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       child: ListTile(
-                        leading: const Icon(Icons.inventory_2_rounded),
+                        leading: const Icon(AppIcons.product),
                         title: Text(_product!.name),
                         subtitle: Text('একক দাম ${taka(_product!.sellPrice)}'),
                         trailing: IconButton(
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(AppIcons.close),
                           onPressed: () => setState(() {
                             _product = null;
                             _typedName = '';
@@ -278,16 +286,16 @@ class _SaleScreenState extends State<SaleScreen> {
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
                         onPressed: _addTypedToList,
-                        icon: const Icon(Icons.add_rounded),
+                        icon: const Icon(AppIcons.add),
                         label: Text(
                           '"${_typedName.trim()}" প্রোডাক্ট লিস্টে যুক্ত করুন',
                         ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                   SizedBox(
-                    height: 64,
+                    height: 56,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -302,18 +310,14 @@ class _SaleScreenState extends State<SaleScreen> {
                             maxLines: null,
                             textAlignVertical: TextAlignVertical.center,
                             onChanged: (_) => setState(() {}),
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: saleColor,
-                            ),
-                            decoration: const InputDecoration(
+                            style: amountTextStyle(saleColor),
+                            decoration: InputDecoration(
                               hintText: 'কত টাকা পেলাম',
-                              prefixText: '৳ ',
+                              prefixIcon: const Icon(AppIcons.amount),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: Space.md),
                         SizedBox(
                           width: 96,
                           child: TextField(
@@ -335,7 +339,7 @@ class _SaleScreenState extends State<SaleScreen> {
                     ),
                   ),
                   if (matched != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.sm),
                     TextField(
                       controller: _discount,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -343,19 +347,18 @@ class _SaleScreenState extends State<SaleScreen> {
                       ),
                       onChanged: (_) => setState(() {}),
                       decoration: const InputDecoration(
-                        hintText: 'ছাড় (ঐচ্ছিক) — ইচ্ছাকৃত মাফ, বাকি নয়',
-                        prefixIcon: Icon(Icons.sell_outlined),
-                        prefixText: '৳ ',
+                        hintText: 'ছাড় (ঐচ্ছিক)',
+                        prefixIcon: Icon(AppIcons.discount),
                       ),
                     ),
                     if (_due > 0.009) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: Space.sm),
                       Text(
                         'মোট ${taka(_total)} — বাকি ${taka(_due)}',
                         style: const TextStyle(color: bakiColor),
                       ),
                     ] else if (_discountValue > 0.009) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: Space.sm),
                       Text(
                         'ছাড়ের পর মোট ${taka(_total)}',
                         style: TextStyle(
@@ -363,7 +366,7 @@ class _SaleScreenState extends State<SaleScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Space.sm),
                     Text(
                       profit != null && profit >= 0
                           ? 'লাভ ${taka(profit)} (${bn(profitPct.toStringAsFixed(0))}%)'
@@ -374,21 +377,19 @@ class _SaleScreenState extends State<SaleScreen> {
                       ),
                     ),
                   ] else ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: Space.sm),
                     TextField(
                       controller: _manualProfit,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       decoration: const InputDecoration(
-                        hintText:
-                            'লাভ (ঐচ্ছিক) — প্রোডাক্ট না থাকলে হাতে লিখুন',
-                        prefixIcon: Icon(Icons.trending_up_rounded),
-                        prefixText: '৳ ',
+                        hintText: 'লাভ (ঐচ্ছিক)',
+                        prefixIcon: Icon(AppIcons.profit),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Space.md),
                   if (_customer != null)
                     PickedCustomerChip(
                       customer: _customer!,
@@ -400,8 +401,7 @@ class _SaleScreenState extends State<SaleScreen> {
                     )
                   else
                     EntryNameField(
-                      hint:
-                          'কাস্টমারের নাম (ঐচ্ছিক) — নতুন হলে এখানেই যুক্ত হবে',
+                      hint: 'কাস্টমারের নাম (ঐচ্ছিক)',
                       text: LedgerText.of(Ledger.pabo),
                       autofocus: false,
                       onChanged: (t) => setState(() => _typedCustomerName = t),
@@ -415,7 +415,7 @@ class _SaleScreenState extends State<SaleScreen> {
                       Expanded(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.event_outlined),
+                          leading: const Icon(AppIcons.date),
                           title: Text(
                             DateUtils.isSameDay(_date, DateTime.now())
                                 ? 'আজ, ${fmtDateDMY(_date)}'
@@ -427,33 +427,33 @@ class _SaleScreenState extends State<SaleScreen> {
                       Expanded(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.access_time_rounded),
+                          leading: const Icon(AppIcons.time),
                           title: Text(fmtTimeAmPm(_date.hour, _date.minute)),
                           onTap: _pickTime,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.sm),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(backgroundColor: saleColor),
                     onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.check_rounded),
-                    label: const Text('আয় সেভ করুন'),
+                    icon: const Icon(AppIcons.check),
+                    label: const Text('বিক্রয় সেভ করুন'),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text('আজকের আয়', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.xl),
+          Text('আজকের বিক্রয়', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: Space.sm),
           Row(
             children: [
               Expanded(
                 child: TotalCard(label: 'মোট', value: taka(_todayTotalSales)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: TotalCard(
                   label: 'লাভ',
@@ -461,7 +461,7 @@ class _SaleScreenState extends State<SaleScreen> {
                   color: jomaColor,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: TotalCard(
                   label: 'বাকি',
@@ -471,7 +471,7 @@ class _SaleScreenState extends State<SaleScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           FilledButton.tonalIcon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
@@ -483,7 +483,7 @@ class _SaleScreenState extends State<SaleScreen> {
               );
               await _loadToday();
             },
-            icon: const Icon(Icons.receipt_long_rounded),
+            icon: const Icon(AppIcons.transactions),
             label: const Text('বিস্তারিত দেখুন'),
           ),
         ],

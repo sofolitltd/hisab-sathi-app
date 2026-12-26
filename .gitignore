@@ -54,3 +54,8 @@ android/key.properties
 .env*
 android/.kotlin/
 /android/build/
+
+# Li Ador Noirrit (লিপিঘর) — লাইসেন্সে ফন্ট ফাইল আপলোড/বিতরণ নিষেধ, তাই
+# পাবলিক রিপোতে রাখা যাবে না। বিল্ডের আগে assets/fonts-এ কপি করুন
+# (README দেখুন)।
+assets/fonts/LiAdorNoirrit-*.ttf

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:hisab_sathi/core/utils/utils.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
 
 /// মোবাইল নম্বরের ঘর — পাশে ফোনের কন্টাক্ট থেকে নেওয়ার বোতাম।
 class PhoneField extends StatelessWidget {
@@ -20,13 +21,13 @@ class PhoneField extends StatelessWidget {
       keyboardType: TextInputType.phone,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.phone_outlined),
+        prefixIcon: const Icon(AppIcons.call),
         // ব্রাউজার ফোনের কন্টাক্ট পড়তে পারে না।
         suffixIcon: kIsWeb
             ? null
             : IconButton(
                 tooltip: 'কন্টাক্ট থেকে নিন',
-                icon: const Icon(Icons.contacts_outlined),
+                icon: const Icon(AppIcons.contacts),
                 onPressed: () async {
                   final p = await pickContact();
                   if (p != null) controller.text = p.phone;

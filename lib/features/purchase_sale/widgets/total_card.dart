@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// মোট/লাভ/বাকির একটা ছোট কার্ড — আইকন ছাড়া, শুধু লেবেল আর বড় অঙ্ক।
 class TotalCard extends StatelessWidget {
@@ -17,7 +18,10 @@ class TotalCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.md,
+          vertical: Space.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -27,14 +31,14 @@ class TotalCard extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: Space.xxs),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 19,
+                  fontSize: FontSize.title,
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),

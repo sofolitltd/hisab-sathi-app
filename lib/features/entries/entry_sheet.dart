@@ -14,6 +14,8 @@ import 'package:hisab_sathi/features/entries/widgets/entry_sheet_header.dart';
 import 'package:hisab_sathi/features/entries/widgets/note_field.dart';
 import 'package:hisab_sathi/features/entries/widgets/picked_customer_chip.dart';
 import 'package:hisab_sathi/features/entries/widgets/plan_hint.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// বাকি / জমা লেখার শিট।
 /// [customer] না দিলে নতুন (বা আগের) কাস্টমারের নাম লিখে সরাসরি বাকি লেখা যায় —
@@ -168,7 +170,7 @@ class _EntrySheetState extends State<_EntrySheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -179,7 +181,7 @@ class _EntrySheetState extends State<_EntrySheet> {
               accent: accent,
               isBaki: _isBaki,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Space.xl),
 
             // নতুন বাকি: নাম লিখলে আগের কাস্টমারের সাজেশন আসবে
             if (widget.customer == null) ...[
@@ -199,10 +201,10 @@ class _EntrySheetState extends State<_EntrySheet> {
                       }),
                     ),
               if (_picked == null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
                 PhoneField(controller: _phone, hint: 'মোবাইল নম্বর (ঐচ্ছিক)'),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
             ],
 
             if (_onPlan) ...[
@@ -216,7 +218,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                       : ask.toStringAsFixed(2),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
             ],
 
             AmountField(
@@ -225,12 +227,24 @@ class _EntrySheetState extends State<_EntrySheet> {
               autofocus: widget.customer != null,
             ),
 
+            // পেলাম/দিলাম আয়-ব্যয় নয় — একই টাকা দুবার গোনার ভুল এড়াতে মনে করানো।
+            const SizedBox(height: Space.sm),
+            _CashNote(
+              text: switch ((_isBaki, _grows)) {
+                (false, false) =>
+                  'আগের বাকির শোধ — নতুন আয় হিসেবে গোনা হবে না',
+                (true, false) => 'দেনা শোধ — নতুন ব্যয় হিসেবে গোনা হবে না',
+                (false, true) => 'ধার নিলাম — আয় নয়, ফেরত দিতে হবে',
+                (true, true) => 'ধার/বাকি দিলাম — ব্যয় নয়, ফেরত পাবেন',
+              },
+            ),
+
             if (!_grows && (_customer?.hasDue ?? false)) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Align(
                 alignment: Alignment.centerLeft,
                 child: ActionChip(
-                  avatar: const Icon(Icons.done_all_rounded, size: 18),
+                  avatar: const Icon(AppIcons.fullAmount, size: 18),
                   label: Text('সব শোধ — ${taka(_customer!.balance)}'),
                   onPressed: () => setState(() {
                     final due = _customer!.balance.abs();
@@ -240,14 +254,14 @@ class _EntrySheetState extends State<_EntrySheet> {
               ),
             ],
 
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             NoteField(
               controller: _note,
               hint: _isBaki ? _t.whatHint : 'নোট (ঐচ্ছিক)',
             ),
 
             if (_grows && !_onPlan) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: Space.xl),
               DueReminderFields(
                 label: _t.whenAsk,
                 due: _due,
@@ -259,10 +273,10 @@ class _EntrySheetState extends State<_EntrySheet> {
               ),
             ],
 
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
+              leading: const Icon(AppIcons.date),
               title: Text(
                 DateUtils.isSameDay(_date, DateTime.now())
                     ? 'আজ, ${fmtDate(_date)}'
@@ -271,11 +285,11 @@ class _EntrySheetState extends State<_EntrySheet> {
               trailing: const Text('বদলান'),
               onTap: _pickDate,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: accent),
               onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(AppIcons.check),
               label: Text(_isBaki ? _t.addSave : _t.reduceSave),
             ),
           ],
@@ -292,4 +306,30 @@ class _EntrySheetState extends State<_EntrySheet> {
     final r = c.reminderAt;
     if (r != null) _remindTime = TimeOfDay.fromDateTime(r);
   });
+}
+
+/// টাকার ঘরের নিচের ছোট এক লাইনের ব্যাখ্যা।
+class _CashNote extends StatelessWidget {
+  const _CashNote({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(AppIcons.info, size: 16, color: cs.onSurfaceVariant),
+        const SizedBox(width: Space.xs),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: FontSize.small,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

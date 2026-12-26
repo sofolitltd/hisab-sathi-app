@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/core/widgets/pin_field.dart';
 import 'package:hisab_sathi/features/auth/auth_service.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 class ChangePinSheet extends StatefulWidget {
   const ChangePinSheet({super.key});
@@ -63,10 +64,10 @@ class _ChangePinSheetState extends State<ChangePinSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        Space.xl,
         0,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
+        Space.xl,
+        Space.xl + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -74,7 +75,7 @@ class _ChangePinSheetState extends State<ChangePinSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('PIN বদলান', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             PinField(
               label: 'বর্তমান PIN',
               controller: _old,
@@ -82,7 +83,7 @@ class _ChangePinSheetState extends State<ChangePinSheet> {
               onChanged: () => setState(() {}),
               onCompleted: _newFocus.requestFocus,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             PinField(
               label: 'নতুন PIN (${bn(PinField.pinLength)} ডিজিট)',
               controller: _new,
@@ -91,13 +92,13 @@ class _ChangePinSheetState extends State<ChangePinSheet> {
               onCompleted: _save,
             ),
             if (_err != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Text(
                 _err!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             FilledButton(
               onPressed:
                   _busy ||

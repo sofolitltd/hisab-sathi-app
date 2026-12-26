@@ -5,6 +5,8 @@ import 'package:hisab_sathi/features/contact_log/contact_actions.dart';
 import 'package:hisab_sathi/features/contact_log/log_sheet.dart';
 import 'package:hisab_sathi/features/contact_log/logs_loader.dart';
 import 'package:hisab_sathi/features/contact_log/widgets/log_widgets.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// একজন কাস্টমারের সব কল, মেসেজ, তাগাদা — নতুনটা উপরে।
 class ContactHistoryPage extends StatefulWidget {
@@ -34,7 +36,7 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
             Text(
               c.name,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: FontSize.caption,
                 fontWeight: FontWeight.w500,
                 color: cs.primary,
               ),
@@ -44,7 +46,12 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.sm,
+            Space.lg,
+            Space.md,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -53,25 +60,25 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
                   onPressed: c.phones.isEmpty
                       ? null
                       : () => callAndLog(context, c),
-                  child: const OneLine(Icons.call_rounded, 'কল'),
+                  child: const OneLine(AppIcons.call, 'কল'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: OutlinedButton(
                   style: compactButtonStyle,
                   onPressed: c.phones.isEmpty
                       ? null
                       : () => smsAndLog(context, c),
-                  child: const OneLine(Icons.sms_rounded, 'মেসেজ'),
+                  child: const OneLine(AppIcons.sms, 'মেসেজ'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: FilledButton(
                   style: compactButtonStyle,
                   onPressed: () => showLogSheet(context, c),
-                  child: const OneLine(Icons.add_rounded, 'যোগ করুন'),
+                  child: const OneLine(AppIcons.add, 'যোগ করুন'),
                 ),
               ),
             ],
@@ -83,24 +90,24 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
           : list.isEmpty
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(Space.x3l),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.history_rounded,
+                      AppIcons.history,
                       size: 64,
                       color: cs.primary.withValues(alpha: .5),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: Space.md),
                     const Text(
                       'এখনো কোনো যোগাযোগ লেখা নেই',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: FontSize.bodyLarge,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Space.sm),
                     Text(
                       'কল বা তাগাদা SMS দিলে নিজে থেকেই এখানে লেখা থাকবে। '
                       'সরাসরি তাগাদা দিলে "যোগ করুন" চেপে লিখে রাখুন।',
@@ -112,7 +119,12 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
               ),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                Space.xs,
+                Space.lg,
+                Space.lg,
+              ),
               children: [
                 Card(
                   clipBehavior: Clip.antiAlias,
@@ -128,11 +140,14 @@ class _ContactHistoryPageState extends State<ContactHistoryPage>
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 Text(
                   'এডিট বা মুছতে চাপুন',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: FontSize.caption,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

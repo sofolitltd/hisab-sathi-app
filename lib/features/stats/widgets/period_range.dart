@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/stats/stats_period.dart';
 import 'package:hisab_sathi/features/stats/widgets/range_nav.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// সময়ভিত্তিক ফিল্টারের (চিপ + ‹তারিখ›) কমন লজিক — আয়-ব্যয় ও দৈনিক
 /// রিপোর্ট, সব জায়গায় একই রকম ফিল্টার (চিপে বদলালে আজ থেকে আবার শুরু,
@@ -73,7 +74,7 @@ mixin PeriodRange<T extends StatefulWidget> on State<T> {
             children: [
               for (final p in StatsPeriod.values)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: Space.sm),
                   child: ChoiceChip(
                     label: Text(statsPeriodLabels[p]!),
                     selected: period == p,

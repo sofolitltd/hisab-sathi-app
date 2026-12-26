@@ -4,6 +4,8 @@ import 'package:hisab_sathi/core/ledger.dart';
 import 'package:hisab_sathi/core/models/models.dart';
 import 'package:hisab_sathi/core/utils/utils.dart';
 import 'package:hisab_sathi/features/installment/installment.dart';
+import 'package:hisab_sathi/core/design/app_icons.dart';
+import 'package:hisab_sathi/core/design/tokens.dart';
 
 /// বাকিতে: কিস্তির বাইরে থাকবে। জমায়: এক চাপে চলতি কিস্তির টাকা।
 class PlanHint extends StatelessWidget {
@@ -29,7 +31,7 @@ class PlanHint extends StatelessWidget {
       return Align(
         alignment: Alignment.centerLeft,
         child: ActionChip(
-          avatar: const Icon(Icons.event_repeat_rounded, size: 18),
+          avatar: const Icon(AppIcons.recurring, size: 18),
           label: Text(
             s.behind > 0
                 ? 'বকেয়া কিস্তি ${taka(ask)}'
@@ -40,15 +42,15 @@ class PlanHint extends StatelessWidget {
       );
     }
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, color: cs.primary, size: 20),
-          const SizedBox(width: 8),
+          Icon(AppIcons.info, color: cs.primary, size: 20),
+          const SizedBox(width: Space.sm),
           Expanded(
             child: Text(
               'কিস্তি চলছে (${planNextLine(c)})। এই ${text.addTitle} কিস্তির '

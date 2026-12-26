@@ -309,19 +309,112 @@ void main() {
     });
   });
 
-  group('অ্যাকাউন্ট', () {
-    test('লগইন ছাড়া বাছা ধরন নতুন অ্যাকাউন্টে যায়, অন্যের অ্যাকাউন্টে নয়', () async {
-      final types = UserTypeService.instance;
-      await start();
-      await types.set(UserType.job);
-      await store.switchTo(a);
-      expect(types.current, UserType.job);
-      await types.set(UserType.student);
-      await store.switchTo(b);
-      expect(types.current, null);
-      await store.switchTo(a);
-      expect(types.current, UserType.student);
+  group('আয়-ব্যয়ের বাকি', () {
+    late int dokan, karim;
+    Future<Expense> expense({bool income = false}) async => (await store
+            .expensesBetween(DateTime(2000), DateTime(2100), income: income))
+        .single;
+    Future<void> edit(Expense e, {int? to, double due = 0}) =>
+        store.updateExpense(
+          e,
+          category: e.category,
+          amount: e.amount,
+          date: e.date,
+          customerId: to,
+          due: due,
+        );
+
+    setUp(() async {
+      await start(phone: a);
+      dokan = await store.addCustomer(name: 'মুদি দোকান');
+      karim = await store.addCustomer(name: 'করিম');
+      // ১০০০ টাকার বাজার, ৩০০ দিলাম, ৭০০ বাকি — দোকানের কাছে দেনা।
+      await store.addExpense(
+        category: 'বাজার',
+        amount: 1000,
+        customerId: dokan,
+        due: 700,
+      );
     });
+
+    test('ব্যয়ের বাকি দেনা হয়; ব্যয় তবুও পুরো ১০০০', () async {
+      expect(await balance(dokan), -700);
+      expect((await expense()).amount, 1000);
+      final dues = await store.expenseDues();
+      expect(dues[(await expense()).uid], (customerId: dokan, due: 700.0));
+    });
+
+    test('বাকি বদলালে, মানুষ বদলালে, পুরো শোধে খাতা মেলে', () async {
+      await edit(await expense(), to: dokan, due: 400);
+      expect(await balance(dokan), -400);
+      await edit(await expense(), to: karim, due: 400);
+      expect((await balance(dokan), await balance(karim)), (0, -400));
+      await edit(await expense());
+      expect((await balance(dokan), await balance(karim)), (0, 0));
+      expect(await store.expenseDues(), isEmpty);
+    });
+
+    test('মুছলে বাকিও মোছে, হাতে লেখা অন্য এন্ট্রি থাকে', () async {
+      await store.addEntry(customerId: dokan, type: EntryType.joma, amount: 50);
+      await store.deleteExpense(await expense());
+      expect(await balance(dokan), -50);
+    });
+
+    test('"আজ পেলাম"-এ বাকির এন্ট্রি নেই (হাতে কিছু আসেনি)', () async {
+      expect((await store.totalsBetween(null, null)).joma, 700);
+      expect((await store.totalsBetween(null, null, null, true)).joma, 0);
+    });
+
+    test('আয়ের বাকি পাওনা হয়', () async {
+      await store.addExpense(
+        income: true,
+        category: 'টিউশনি',
+        amount: 3000,
+        customerId: karim,
+        due: 3000,
+      );
+      expect(await balance(karim), 3000);
+    });
+
+    test('নগদ: বাকি রাখা অংশ আর বাকির এন্ট্রি গোনা হয় না', () async {
+      // খাতায় হাতে: রহিম ৫০০ ফেরত দিল (এলো), করিমকে ২০০ ধার (গেলো)।
+      await store.addEntry(customerId: karim, type: EntryType.joma, amount: 500);
+      await store.addEntry(customerId: karim, type: EntryType.baki, amount: 200);
+      // বাকিতে বিক্রি: ১০০ টাকার, ৩০ পেলাম, ৭০ পাওনা (খাতায় দিলাম ৭০)।
+      final rice = store.productById(
+        await store.addProduct(name: 'চাল', buyPrice: 60, sellPrice: 100),
+      )!;
+      await store.addSale(
+        product: rice,
+        productName: 'চাল',
+        quantity: 1,
+        receivedAmount: 30,
+        customerId: karim,
+      );
+      // সত্যিই বাকির এন্ট্রি হয়েছে: বিক্রয়ের বাকি ৭০ + ধার ২০০ − ফেরত ৫০০।
+      expect(await balance(karim), 70 + 200 - 500);
+      final cash = await store.cashBetween(DateTime(2000), DateTime(2100));
+      // এলো: বিক্রয়ে হাতে ৩০ + ফেরত ৫০০। গেলো: বাজারে হাতে ৩০০ + ধার ২০০।
+      expect(cash, (inflow: 530.0, outflow: 500.0));
+    });
+  });
+
+  group('অ্যাকাউন্ট', () {
+    test(
+      'লগইন ছাড়া বাছা ধরন নতুন অ্যাকাউন্টে যায়, অন্যের অ্যাকাউন্টে নয়',
+      () async {
+        final types = UserTypeService.instance;
+        await start();
+        await types.set(UserType.job);
+        await store.switchTo(a);
+        expect(types.current, UserType.job);
+        await types.set(UserType.student);
+        await store.switchTo(b);
+        expect(types.current, null);
+        await store.switchTo(a);
+        expect(types.current, UserType.student);
+      },
+    );
 
     test('লগআউটে লেখা হিসাব জিজ্ঞেস করে আনা যায়', () async {
       await start(phone: a);

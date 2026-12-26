@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
@@ -37,6 +37,23 @@ class SyncService extends ChangeNotifier {
   Timer? _debounce;
   bool _again = false;
 
+  /// অ্যাপ সামনে খোলা কি না — খোলা থাকলে মাঝে মাঝে অন্য ফোনের বদল নামানো হয়।
+  bool _foreground = true;
+
+  /// নেট না পেলে আবার চেষ্টার টাইমার — ১৫ সে, ৩০ সে, ১ মি, তারপর ২ মি পরপর।
+  Timer? _retry;
+  int _failures = 0;
+
+  /// এর চেয়ে পুরোনো হলে অ্যাপ সামনে এলেই আবার সিঙ্ক।
+  static const _resumeAfter = Duration(seconds: 30);
+
+  /// অ্যাপ খোলা থাকলে এত পরপর অন্য ফোনের বদল নামানো (কিছু না বদলালেও)।
+  static const _pullEvery = Duration(minutes: 5);
+
+  // অ্যাপ চলাকালীন লিসেনার টিকিয়ে রাখার জন্য রেফারেন্স।
+  // ignore: unused_field
+  AppLifecycleListener? _lifecycle;
+
   String? token;
   String? phone;
   bool syncing = false;
@@ -69,20 +86,55 @@ class SyncService extends ChangeNotifier {
     Store.instance.onLocalChange = schedule;
     UserTypeService.instance.onChanged = _pushUserType;
     pending = await Store.instance.pendingSyncCount();
-    // ইন্টারনেট না থাকলে আবার চেষ্টার জন্য।
+    // ইন্টারনেট না থাকলে আবার চেষ্টা, আর অ্যাপ খোলা থাকলে মাঝে মাঝে নামানো।
     Timer.periodic(const Duration(minutes: 2), (_) {
       if (!loggedIn) {
         retryConnect();
-      } else if (pending > 0 || error != null) {
+      } else if (pending > 0 ||
+          error != null ||
+          (_foreground && _stale(_pullEvery))) {
         syncNow();
       }
     });
+    _lifecycle = AppLifecycleListener(
+      // অন্য ফোনে লেখা হিসাব অ্যাপ খুললেই চলে আসে।
+      onResume: () {
+        _foreground = true;
+        if (loggedIn && _stale(_resumeAfter)) unawaited(syncNow());
+      },
+      // বন্ধ/পেছনে যাওয়ার আগে জমে থাকা হিসাব তখনই পাঠানো — ২ সেকেন্ড
+      // অপেক্ষার মধ্যে অ্যাপ বন্ধ হলে আর ঝুলে থাকে না।
+      onHide: () {
+        _foreground = false;
+        if (loggedIn && pending > 0) {
+          _debounce?.cancel();
+          unawaited(syncNow());
+        }
+      },
+    );
     notifyListeners();
     if (loggedIn) {
       unawaited(syncNow());
     } else {
       unawaited(retryConnect());
     }
+  }
+
+  /// পাতা টেনে রিফ্রেশ — ফোনের হিসাব আবার পড়া, আর লগইন থাকলে সিঙ্কও।
+  Future<void> pullToRefresh() async {
+    await Store.instance.refresh();
+    if (loggedIn) await syncNow();
+  }
+
+  bool _stale(Duration d) =>
+      lastSyncAt == null || DateTime.now().difference(lastSyncAt!) > d;
+
+  /// নেট না পেলে ধীরে ধীরে দূরত্ব বাড়িয়ে আবার চেষ্টা।
+  void _retryLater() {
+    _retry?.cancel();
+    final seconds = [15, 30, 60, 120][_failures.clamp(0, 3)];
+    _failures++;
+    _retry = Timer(Duration(seconds: seconds), syncNow);
   }
 
   /// পরিবর্তনের একটু পরে একবারে সিঙ্ক (বারবার সেভে বারবার রিকুয়েস্ট এড়াতে)।
@@ -175,6 +227,23 @@ class SyncService extends ChangeNotifier {
       return e.message;
     } catch (_) {
       return 'PIN বদলাতে ইন্টারনেট লাগবে। ইন্টারনেট চালু করে আবার চেষ্টা করুন';
+    }
+  }
+
+  /// সার্ভারে [path] (`/account/wipe` বা `/account/delete`) PIN দিয়ে চালায়।
+  /// সফল হলে null, নইলে বাংলা বার্তা। সংযোগ না থাকলে কিছু করে না।
+  Future<String?> accountAction(String path, String pin) async {
+    if (!loggedIn) {
+      return 'অনলাইন সংযোগ চালু নেই। ইন্টারনেট চালু করে একটু পরে আবার চেষ্টা করুন';
+    }
+    _debounce?.cancel();
+    try {
+      await _send('POST', path, body: {'pin': pin});
+      return null;
+    } on ApiError catch (e) {
+      return e.message;
+    } catch (_) {
+      return offlineMsg;
     }
   }
 
@@ -319,6 +388,8 @@ class SyncService extends ChangeNotifier {
       await _pullPhotos(session, token);
 
       if (current()) {
+        _failures = 0;
+        _retry?.cancel();
         lastSyncAt = DateTime.now();
         lastPushed = pushed;
         lastPulled = [
@@ -346,7 +417,10 @@ class SyncService extends ChangeNotifier {
         }
       }
     } catch (_) {
-      if (current()) error = offlineMsg;
+      if (current()) {
+        error = offlineMsg;
+        _retryLater();
+      }
     } finally {
       syncing = false;
       pending = await store.pendingSyncCount();
