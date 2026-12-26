@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:hisab_sathi/core/database/store.dart';
 import 'package:hisab_sathi/core/user_type.dart';
@@ -119,6 +121,22 @@ class ProfileScreen extends StatelessWidget {
                       onTap: () => _logout(context),
                     ),
                   ],
+                ),
+              ],
+              // লিপিঘরের লাইসেন্সে ওয়েবফন্ট ব্যবহারে ব্যাকলিংক বাধ্যতামূলক।
+              if (kIsWeb) ...[
+                const SizedBox(height: Space.x2l),
+                Center(
+                  child: TextButton(
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://lipighor.com'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: const Text(
+                      'ওয়েবফন্ট — lipighor.com',
+                      style: TextStyle(fontSize: FontSize.small),
+                    ),
+                  ),
                 ),
               ],
             ],
